@@ -31,6 +31,7 @@ internal static class Launcher
         language = ReadLanguage();
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if (StartActiveVersion(args)) return;
         var executable = Path.Combine(AppDirectory, "ShellyDesk.App.exe");
         var appAssembly = Path.Combine(AppDirectory, "ShellyDesk.dll");
         Framework[] frameworks;
@@ -75,6 +76,30 @@ internal static class Launcher
         {
             Show(T("Windows nije mogao da pokrene Shelly Desk.", "Windows could not start Shelly Desk.",
                 "Windows konnte Shelly Desk nicht starten."), MessageBoxIcon.Error);
+        }
+    }
+
+    private static bool StartActiveVersion(string[] args)
+    {
+        try
+        {
+            var marker = Path.Combine(AppDirectory, "ShellyDesk.active");
+            if (!File.Exists(marker) || new FileInfo(marker).Length > 100) return false;
+            var folder = File.ReadAllText(marker).Trim();
+            if (!System.Text.RegularExpressions.Regex.IsMatch(folder, @"\Av[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]{32}\z")) return false;
+            var directory = Path.Combine(AppDirectory, ".shellydesk-versions", folder);
+            var executable = Path.Combine(directory, "ShellyDesk.exe");
+            if (!File.Exists(executable) || !File.Exists(Path.Combine(directory, "ShellyDesk.App.exe")) ||
+                !File.Exists(Path.Combine(directory, "ShellyDesk.dll"))) return false;
+            using (var process = Process.Start(new ProcessStartInfo(executable, string.Join(" ", args.Select(QuoteArgument)))
+            {
+                WorkingDirectory = directory,
+                UseShellExecute = false
+            })) return process != null;
+        }
+        catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is Win32Exception)
+        {
+            return false;
         }
     }
 

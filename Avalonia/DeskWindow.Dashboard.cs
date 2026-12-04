@@ -42,22 +42,28 @@ public sealed partial class DeskWindow
     {
         Navigation.Children.Clear();
         var channels = selected?.Channels(state) ?? [];
-        AddPage("device", "Pregled");
-        if (selected?.CanConfigure == true) AddPage("wifi", "Wi‑Fi");
-        if (selected?.CanReadInputSettings == true && channels.Any(item => item.Kind == "input")) AddPage("input", "Fizički ulazi");
-        if (selected?.CanConfigureRelay == true && channels.Any(item => item.Kind == "switch")) AddPage("relay", "Relej i tajmeri");
-        if (selected?.CanManageRelaySchedules == true && channels.Any(item => item.Kind == "switch")) AddPage("schedules", "Rasporedi");
-        if (selected is { } light && channels.Any(light.CanConfigureLighting)) AddPage("lighting", "Osvetljenje");
+        const string calendar = "M2,4 H5 V1 H7 V4 H17 V1 H19 V4 H22 V23 H2 Z M4,10 V21 H20 V10 Z M7,13 H11 V17 H7 Z";
+        AddPage("device", "Pregled", "M2,3 H22 V18 H13 V21 H17 V23 H7 V21 H11 V18 H2 Z M4,5 V16 H20 V5 Z");
+        if (selected?.CanConfigure == true)
+            AddPage("wifi", "Wi‑Fi", "M1,7 A16,16 0 0 1 23,7 L21.5,8.5 A14,14 0 0 0 2.5,8.5 Z M4.5,11 A11,11 0 0 1 19.5,11 L18,12.5 A9,9 0 0 0 6,12.5 Z M8,15 A6,6 0 0 1 16,15 L14.5,16.5 A4,4 0 0 0 9.5,16.5 Z M12,18 A1.5,1.5 0 1 1 11.99,18 Z");
+        if (selected?.CanReadInputSettings == true && channels.Any(item => item.Kind == "input"))
+            AddPage("input", "Fizički ulazi", "M4,2 H20 V22 H4 Z M6,4 V20 H18 V4 Z M8,7 H16 V17 H8 Z M10,9 V12 H14 V9 Z");
+        if (selected?.CanConfigureRelay == true && channels.Any(item => item.Kind == "switch"))
+            AddPage("relay", "Relej i tajmeri", "M10,1 H14 V3 H10 Z M12,4 A9,9 0 1 1 11.99,4 Z M12,6 A7,7 0 1 0 12.01,6 Z M11,8 H13 V12 H16 V14 H11 Z");
+        if (selected?.CanManageRelaySchedules == true && channels.Any(item => item.Kind == "switch"))
+            AddPage("schedules", "Rasporedi", calendar);
+        if (selected is { } light && channels.Any(light.CanConfigureLighting))
+            AddPage("lighting", "Osvetljenje", "M12,1 A7,7 0 0 1 17,13 L15,16 H9 L7,13 A7,7 0 0 1 12,1 Z M12,3 A5,5 0 0 0 8.5,12 L10,14 H14 L15.5,12 A5,5 0 0 0 12,3 Z M9,18 H15 V20 H9 Z M10,21 H14 V23 H10 Z");
         if (selected?.CanControl == true)
-            AddPage("firmware", firmwareOffers.Count == 0 ? "Firmver" : Lang.F($"Firmver ({firmwareOffers.Count})"));
-
-
-        if (selected is not null) AddPage("diagnostics", "Dijagnostika");
+            AddPage("firmware", firmwareOffers.Count == 0 ? "Firmver" : Lang.F($"Firmver ({firmwareOffers.Count})"),
+                "M3,13 H5 V20 H19 V13 H21 V22 H3 Z M11,2 H13 V12 L17,8 L18.5,9.5 L12,16 L5.5,9.5 L7,8 L11,12 Z");
+        if (selected is not null)
+            AddPage("diagnostics", "Dijagnostika", "M2,12 H6 L9,5 L13,17 L16,10 H22 V12 H17 L13,22 L9,10 L7,14 H2 Z");
         var sections = new (string Key, string Label, string Icon)[]
         {
             ("device", "Uređaji", "M2,2 H10 V10 H2 Z M14,2 H22 V10 H14 Z M2,14 H10 V22 H2 Z M14,14 H22 V22 H14 Z"),
             ("scenes", "Scene", "M12,1 L15,8 L23,12 L15,16 L12,23 L8,16 L1,12 L8,8 Z M12,6 L10,10 L6,12 L10,14 L12,18 L14,14 L18,12 L14,10 Z"),
-            ("overview", "Pregled rasporeda", "M2,4 H5 V1 H7 V4 H17 V1 H19 V4 H22 V23 H2 Z M4,10 V21 H20 V10 Z M7,13 H11 V17 H7 Z"),
+            ("overview", "Pregled rasporeda", calendar),
             ("cloud", "Shelly Cloud", "M6,21 A5,5 0 0 1 4,11 A8,8 0 0 1 19,8 A7,7 0 0 1 19,21 Z"),
             ("log", "Dnevnik releja", "M3,2 H21 V22 H3 Z M5,4 V20 H19 V4 Z M7,7 H17 V9 H7 Z M7,11 H17 V13 H7 Z M7,15 H14 V17 H7 Z"),
             ("workspace", "Podešavanje", "M10,1 H14 L15,4 L18,5 L21,4 L23,8 L21,10 V14 L23,16 L21,20 L18,19 L15,20 L14,23 H10 L9,20 L6,19 L3,20 L1,16 L3,14 V10 L1,8 L3,4 L6,5 L9,4 Z M12,8 A4,4 0 1 0 12.01,8")
@@ -82,9 +88,21 @@ public sealed partial class DeskWindow
             Rail.Children.Add(button);
         }
 
-        void AddPage(string key, string label)
+        void AddPage(string key, string label, string icon)
         {
-            var button = Button(Lang.T(label), () => SwitchPage(key), "nav");
+            var caption = Lang.T(label);
+            var button = Button(caption, () => SwitchPage(key), "nav");
+            button.Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 7,
+                Children =
+                {
+                    new PathIcon { Width = 15, Height = 15, Data = Geometry.Parse(icon), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = caption, VerticalAlignment = VerticalAlignment.Center }
+                }
+            };
+            AutomationProperties.SetName(button, caption);
             button.Tag = key;
             if (page == key) button.Classes.Add("current");
             Navigation.Children.Add(button);

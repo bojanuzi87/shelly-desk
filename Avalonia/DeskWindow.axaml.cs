@@ -57,6 +57,7 @@ public sealed partial class DeskWindow : Window
         Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); };
         Opened += async (_, _) =>
         {
+            StartAppUpdateChecks();
             if (demo) return;
             if (selected is not null) await RefreshCurrent();
             if (cloud.OAuth is not null) await Run(LoadCloud, false);
@@ -116,6 +117,7 @@ public sealed partial class DeskWindow : Window
     private void Tick(object? sender, EventArgs e)
     {
         Clock.Text = DateTime.Now.ToString("ddd, dd MMM  ·  HH:mm:ss", Lang.Culture);
+        PollAppUpdates();
         if (demo || busy) return;
         ticks++;
         if (ticks % 8 == 0 || ticks % 20 == 0)

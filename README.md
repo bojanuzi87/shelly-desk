@@ -6,6 +6,8 @@
 
 Windows aplikacija za upravljanje Shelly uređajima, napravljena u Avalonia UI-ju. Na GitHub stranici [Releases](https://github.com/bojanuzi87/shelly-desk/releases) preuzmite i raspakujte Windows paket x64 ili x86 (32-bitni) i otvorite **ShellyDesk.exe**. Pokretač proverava .NET 10 Runtime pri svakom pokretanju. Ako paket nedostaje, ponudiće preuzimanje sa Microsofta i instalaciju uz vašu potvrdu. Po uspešnoj instalaciji aplikacija se otvara automatski. Za Bluetooth aplikacija koristi ugrađeni Windows PowerShell.
 
+**Ažuriranje programa** proverava nova GitHub izdanja pri pokretanju i dok je aplikacija otvorena. Ikonica iznad **O programu** pokreće proveru odmah. Potvrđena verzija se preuzima, instalira kada je aplikacija slobodna i pokreće automatski. Prvi put raspakujte izdanje 2.0.3 ili novije u folder u koji možete da pišete.
+
 ### Uređaji
 
 - **Pretraži mrežu** traži Shelly uređaje preko mDNS-a na lokalnoj IPv4 mreži. Uređaji na drugom segmentu mreže ili sa isključenim otkrivanjem mogu se dodati preko IP adrese ili naziva.
@@ -60,6 +62,8 @@ dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o
 
 Shelly Desk is a Windows application for managing Shelly devices, built with Avalonia UI. Download and extract the Windows x64 or x86 (32-bit) package from [Releases](https://github.com/bojanuzi87/shelly-desk/releases) and open **ShellyDesk.exe**. The launcher checks for .NET 10 Runtime every time it starts. If the runtime is missing, it asks for permission to download it from Microsoft and install it. Shelly Desk opens automatically after successful installation. The app uses the Windows PowerShell that comes with Windows for Bluetooth.
 
+**Application update** checks GitHub Releases at startup and while the application is open. The icon above **About** checks immediately. A verified update downloads, installs when the application is idle, and restarts it automatically. Start with version 2.0.3 or later, extracted to a folder you can write to.
+
 ### Devices
 
 - **Scan local network** discovers Shelly devices over mDNS on the local IPv4 network. Add devices on a different network segment or with discovery disabled by entering their IP address or hostname.
@@ -113,6 +117,8 @@ dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o
 ## Deutsch
 
 Shelly Desk ist eine Windows-Anwendung zur Verwaltung von Shelly-Geräten mit Avalonia UI. Lade das Windows-Paket für x64 oder x86 (32 Bit) unter [Releases](https://github.com/bojanuzi87/shelly-desk/releases) herunter und entpacke es und öffne **ShellyDesk.exe**. Das Startprogramm prüft bei jedem Start, ob .NET 10 Runtime installiert ist. Falls das Paket fehlt, bietet es an, die Laufzeit von Microsoft herunterzuladen und nach deiner Bestätigung zu installieren. Nach erfolgreicher Installation öffnet sich Shelly Desk automatisch. Für Bluetooth nutzt die Anwendung das in Windows enthaltene Windows PowerShell.
+
+Die **Programmaktualisierung** prüft beim Start und während der Nutzung GitHub Releases. Das Symbol über **Über das Programm** startet die Prüfung sofort. Ein geprüftes Update wird heruntergeladen und installiert, sobald die Anwendung frei ist. Danach startet sie automatisch neu. Entpacke zuerst Version 2.0.3 oder neuer in einen beschreibbaren Ordner.
 
 ### Geräte
 

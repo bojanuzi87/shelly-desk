@@ -3,12 +3,17 @@
         Title="Shelly Desk" Width="1400" Height="900" MinWidth="860" MinHeight="620" WindowStartupLocation="CenterScreen">
   <Grid RowDefinitions="*,35" ColumnDefinitions="68,272,*">
     <Border Background="#102A51">
-      <Grid RowDefinitions="76,*,64">
+      <Grid RowDefinitions="76,*,47,64">
         <Border Width="42" Height="42" CornerRadius="14" Background="#3978F5" VerticalAlignment="Center" HorizontalAlignment="Center">
           <PathIcon Width="19" Height="23" Foreground="White" Data="M11,0 L1,14 H9 L7,23 L20,9 H12 L14,0 Z"/>
         </Border>
         <StackPanel Grid.Row="1" x:Name="Rail" Spacing="8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-        <Button Grid.Row="2" Classes="rail" HorizontalAlignment="Center" VerticalAlignment="Center" Click="ShowAbout"
+        <Button Grid.Row="2" x:Name="AppUpdateCommand" Classes="rail" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Click="CheckAppUpdate" ToolTip.Tip="{loc:Ui 'Ažuriranje programa'}" AutomationProperties.Name="{loc:Ui 'Ažuriranje programa'}">
+          <PathIcon Width="22" Height="22"
+                    Data="M18,6 A8,8 0 0 0 4,12 H2 A10,10 0 0 1 19.5,4.5 L22,2 V9 H15 Z M6,18 A8,8 0 0 0 20,12 H22 A10,10 0 0 1 4.5,19.5 L2,22 V15 H9 Z"/>
+        </Button>
+        <Button Grid.Row="3" Classes="rail" HorizontalAlignment="Center" VerticalAlignment="Center" Click="ShowAbout"
                 ToolTip.Tip="{loc:Ui 'O programu'}" AutomationProperties.Name="{loc:Ui 'O programu'}">
           <PathIcon Width="22" Height="22" Data="M12,1 A11,11 0 1 1 11.99,1 M12,3 A9,9 0 1 0 12.01,3 M11,10 H13 V17 H11 Z M11,6 H13 V8 H11 Z"/>
         </Button>
@@ -82,13 +87,13 @@
       </ScrollViewer>
     </Grid>
     <Border Grid.Row="1" Grid.ColumnSpan="3" Background="White" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="18,0">
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-        <Grid Width="16">
-          <Ellipse Width="7" Height="7" Fill="{StaticResource Success}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-          <ProgressBar x:Name="Busy" Width="16" Height="4" VerticalAlignment="Center" IsIndeterminate="True" IsVisible="False"/>
-        </Grid>
+      <Grid ColumnDefinitions="16,*,Auto,Auto" ColumnSpacing="10">
+        <Ellipse Width="7" Height="7" Fill="{StaticResource Success}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         <TextBlock Grid.Column="1" x:Name="StatusLine" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-        <TextBlock Grid.Column="2" x:Name="Clock" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+        <Border Grid.Column="2" x:Name="Busy" Width="108" Height="6" VerticalAlignment="Center" ClipToBounds="True" IsVisible="False">
+          <ProgressBar Height="6" IsIndeterminate="True" ClipToBounds="True"/>
+        </Border>
+        <TextBlock Grid.Column="3" x:Name="Clock" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
       </Grid>
     </Border>
   </Grid>

@@ -10,8 +10,42 @@ namespace ShellyDesk;
 
 internal static class Program
 {
+    internal static string[]? ActivationArguments { get; private set; }
+    internal static bool UpdateFailed { get; private set; }
+
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        if (args.FirstOrDefault() == "--activate-update")
+        {
+            if (!AppUpdates.WaitForPreviousInstance(args)) return;
+            ActivationArguments = args;
+            args = args.Skip(3).ToArray();
+        }
+        UpdateFailed = args.Contains("--update-failed");
+        try { BuildAvaloniaApp().StartWithClassicDesktopLifetime(args); }
+        catch when (ActivationArguments is { } activation)
+        {
+            AppUpdates.RestartPrevious(activation);
+        }
+    }
+
+    internal static void CompleteActivation(IClassicDesktopStyleApplicationLifetime desktop, Window window)
+    {
+        if (ActivationArguments is not { } activation) return;
+        window.Opened += (_, _) =>
+        {
+            if (ActivationArguments is null) return;
+            if (AppUpdates.Activate())
+            {
+                ActivationArguments = null;
+                return;
+            }
+            ActivationArguments = null;
+            AppUpdates.RestartPrevious(activation);
+            desktop.Shutdown();
+        };
+    }
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<AvaloniaApp>().UsePlatformDetect();
 }
@@ -32,6 +66,7 @@ public sealed partial class AvaloniaApp : Application
         {
             var demo = desktop.Args?.Contains("--demo", StringComparer.OrdinalIgnoreCase) == true;
             desktop.MainWindow = Lang.Load(Preference) || Lang.Load() || demo ? new DeskWindow(demo) : ChooseLanguage(desktop);
+            Program.CompleteActivation(desktop, desktop.MainWindow);
         }
         base.OnFrameworkInitializationCompleted();
     }

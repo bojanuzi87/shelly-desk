@@ -2562,5 +2562,16 @@
   "Proveravam Shelly Cloud nalog…": ["Checking the Shelly Cloud account…", "Shelly-Cloud-Konto wird geprüft…"],
   "Uređaj se još ne pojavljuje na ovom Shelly Cloud nalogu.": ["The device does not appear on this Shelly Cloud account yet.", "Das Gerät erscheint noch nicht in diesem Shelly-Cloud-Konto."],
   "IP adresa je kopirana.": ["IP address copied.", "IP-Adresse kopiert."],
-  "Uređaj nije potvrdio uključivanje Cloud veze.": ["The device did not confirm that Cloud was enabled.", "Das Gerät hat die Aktivierung der Cloud-Verbindung nicht bestätigt."]
+  "Uređaj nije potvrdio uključivanje Cloud veze.": ["The device did not confirm that Cloud was enabled.", "Das Gerät hat die Aktivierung der Cloud-Verbindung nicht bestätigt."],
+  "Ažuriranje programa": ["Application update", "Programmaktualisierung"],
+  "GitHub paket nije prošao proveru.": ["The GitHub package failed verification.", "Das GitHub-Paket konnte nicht verifiziert werden."],
+  "Nova verzija nije mogla da se pokrene.": ["The new version could not start.", "Die neue Version konnte nicht gestartet werden."],
+  "Ažuriranje nije pokrenuto. Prethodna verzija je dostupna.": ["The update could not start. The previous version is available.", "Die Aktualisierung konnte nicht gestartet werden. Die vorherige Version ist verfügbar."],
+  "Shelly Desk je ažuriran na {0}.": ["Shelly Desk was updated to {0}.", "Shelly Desk wurde auf {0} aktualisiert."],
+  "Ažuriranje je dostupno iz objavljenog Shelly Desk paketa.": ["Updates are available from the published Shelly Desk package.", "Aktualisierungen sind im veröffentlichten Shelly-Desk-Paket verfügbar."],
+  "Proveravam novu verziju na GitHub-u…": ["Checking GitHub for a new version…", "GitHub wird auf eine neue Version geprüft…"],
+  "Već koristiš poslednju verziju Shelly Desk-a ({0}).": ["You already have the latest Shelly Desk version ({0}).", "Du verwendest bereits die neueste Shelly-Desk-Version ({0})."],
+  "Preuzimam Shelly Desk {0} · {1}%": ["Downloading Shelly Desk {0} · {1}%", "Shelly Desk {0} wird heruntergeladen · {1}%"],
+  "Nova verzija je spremna. Ažuriranje će krenuti kada otvoriš Pregled.": ["The new version is ready. It will install when you open Overview.", "Die neue Version ist bereit. Sie wird beim Öffnen der Übersicht installiert."],
+  "Ažuriranje Shelly Desk-a nije uspelo. {0}": ["Shelly Desk could not update. {0}", "Shelly Desk konnte nicht aktualisiert werden. {0}"]
 }
