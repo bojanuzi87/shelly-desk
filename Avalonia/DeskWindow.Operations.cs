@@ -38,8 +38,9 @@ public sealed partial class DeskWindow
         {
             if (jobs.Length == 0 || !await Confirm(Lang.T("Brisanje rasporeda"), Text(Lang.T("Obriši sve")), Lang.T("Obriši"))) return;
             if (!demo) await WithDeviceLogin(device, async () => { await device.DeleteRelayScheduleAsync(relay.Id, null, token); });
+            TrackSettings(device, relay.Name, jobs.Select(job => (Field: "Raspored", Before: (string?)job.ToString(), After: (string?)null)).ToArray());
             Dispatcher.UIThread.Post(() => _ = Reload());
-        })));
+        }, issueDevice: device)));
         panel.Children.Add(editor);
         DeviceScheduleClock? clock = null;
         _ = Reload();
@@ -67,8 +68,9 @@ public sealed partial class DeskWindow
                 commands.Children.Add(Button(Lang.T("Sačuvaj"), () => _ = Run(async inner =>
                 {
                     if (!demo) await device.SetScheduleEnabledAsync(relay.Id, null, enabled.IsChecked == true, inner);
+                    TrackSettings(device, relay.Name, ("Rasporedi", SettingTime(active, null), SettingTime(enabled.IsChecked, null)));
                     Dispatcher.UIThread.Post(() => _ = Reload());
-                })));
+                }, issueDevice: device)));
                 entries.Children.Add(commands);
             }
             foreach (var job in jobs)
@@ -150,16 +152,18 @@ public sealed partial class DeskWindow
                     if (legacy) await device.WriteLegacyScheduleAsync(relay.Id, previous, $"{legacyTime}-{which}", token);
                     else await device.SaveRelayScheduleAsync(previous, enabled.IsChecked == true, timeSpec, actions, token);
                 }
+                TrackSettings(device, relay.Name, ("Raspored", previous?.ToString(), proposed.ToString()));
                 Status(Lang.T("Raspored je sačuvan. Učitaj listu za potvrdu termina."));
                 Dispatcher.UIThread.Post(() => _ = Reload());
-            }), "primary"));
+            }, issueDevice: device), "primary"));
             if (previous is not null)
                 buttons.Children.Add(Button(Lang.T("Obriši izabrani"), () => _ = Run(async token =>
                 {
                     if (!await Confirm(Lang.T("Brisanje rasporeda"), Text(previous.ToString()), Lang.T("Obriši"))) return;
                     if (!demo) await device.DeleteRelayScheduleAsync(relay.Id, previous, token);
+                    TrackSettings(device, relay.Name, ("Raspored", previous.ToString(), null));
                     Dispatcher.UIThread.Post(() => _ = Reload());
-                })));
+                }, issueDevice: device)));
             if (!legacy)
                 buttons.Children.Add(Button(Lang.T("Proveri sledeći termin"), () => _ = Run(async token =>
                 {
@@ -484,6 +488,7 @@ public sealed partial class DeskWindow
             var row = Row();
             row.Children.Add(Text(scene.Name, 15, "heading"));
             row.Children.Add(Button(Lang.T("Pokreni"), () => _ = Run(token => RunScene(scene, token))));
+            row.Children.Add(Button(Lang.T("Proveri scenu"), () => _ = Run(token => PreviewScene(scene, token))));
             row.Children.Add(Button(Lang.T("Izmeni"), () => _ = EditScene(scene)));
             row.Children.Add(Button(Lang.T("Obriši"), () => _ = Run(async _ =>
             {
@@ -499,27 +504,24 @@ public sealed partial class DeskWindow
 
     private async Task RunScene(SavedScene scene, CancellationToken token)
     {
-        var commands = new List<Func<CancellationToken, Task>>();
-        var targets = new HashSet<ShellyDevice>();
-        foreach (var step in scene.Steps)
+        var plan = await CheckScene(scene, token);
+        if (plan.Length == 0) throw new DeskOperationException(Lang.T("Scena nema radnji."));
+        if (plan.FirstOrDefault(item => item.Error is not null) is { } blocked)
+            throw new DeskOperationException($"{blocked.DeviceName} · {blocked.Error}");
+
+        var commands = plan.Select(item => (Func<CancellationToken, Task>)(async inner =>
         {
-            var device = devices.FirstOrDefault(item => item.TransportKey == step.Transport &&
-                string.Equals(item.SceneKey, step.DeviceKey, StringComparison.OrdinalIgnoreCase));
-            if (device is null) throw new DeskOperationException(step.DeviceName);
-            var report = demo ? samples.GetValueOrDefault(device) : await device.StatusAsync(token);
-            var channel = device.Channels(report).FirstOrDefault(item => item.Kind == step.Kind && item.Id == step.ChannelId);
-            if (channel is null || device.IsOffline) throw new DeskOperationException(step.DeviceName);
-            targets.Add(device);
-            commands.Add(async inner =>
+            var device = item.Device!;
+            var channel = item.Channel!;
+            var step = item.Step;
+            if (!demo) await device.ControlAsync(channel, step.Action, step.Value, inner);
+            else if (samples[device].At($"{channel.Kind}:{channel.Id}") is JsonObject sample)
             {
-                if (!demo) await device.ControlAsync(channel, step.Action, step.Value, inner);
-                else if (samples[device].At($"{channel.Kind}:{channel.Id}") is JsonObject sample)
-                {
-                    if (step.Action is "on" or "off") sample["output"] = step.Action == "on";
-                    else if (step.Action == "level" && channel.LevelParameter is { } level) sample[level] = step.Value;
-                }
-            });
-        }
+                if (step.Action is "on" or "off") sample["output"] = step.Action == "on";
+                else if (step.Action == "level" && channel.LevelParameter is { } level) sample[level] = step.Value;
+            }
+        })).ToArray();
+        var targets = plan.Select(item => item.Device!).Distinct().ToArray();
         var execution = await SceneExecution.SendAsync(commands, token);
         if (!demo)
             foreach (var target in targets)
@@ -527,7 +529,7 @@ public sealed partial class DeskWindow
                 catch (Exception) when (!token.IsCancellationRequested) { }
         if (demo)
             foreach (var target in targets) RefreshLiveDevice(target);
-        Status(execution.Failure is null ? scene.Name : $"{scene.Name} · {execution.Confirmed}/{commands.Count} · {DeskErrors.Describe(execution.Failure)}",
+        Status(execution.Failure is null ? scene.Name : $"{scene.Name} · {execution.Confirmed}/{commands.Length} · {DeskErrors.Describe(execution.Failure)}",
             execution.Failure is not null);
     }
 

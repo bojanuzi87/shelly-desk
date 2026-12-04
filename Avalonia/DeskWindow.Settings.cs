@@ -64,7 +64,7 @@ public sealed partial class DeskWindow
                 return new ListBoxItem { Content = line, Tag = network };
             }).ToArray();
             Status(Lang.F($"Pronađeno Wi‑Fi mreža: {found.Length}"));
-        }, message: "Tražim Wi‑Fi mreže…"), "primary"));
+        }, message: "Tražim Wi‑Fi mreže…", issueDevice: device), "primary"));
         panel.Children.Add(WifiRow(Text(Lang.T("Mreža (SSID)"), 12, "eyebrow"),
             Text(Lang.T("Jačina signala"), 12, "eyebrow"), Text(Lang.T("Kanal"), 12, "eyebrow"),
             Text(Lang.T("Zaštita"), 12, "eyebrow")));
@@ -78,6 +78,7 @@ public sealed partial class DeskWindow
             var secret = password.Text ?? "";
             ShellyDevice.ValidateWifi(target, secret, (networks.SelectedItem as ListBoxItem)?.Tag as WifiNetwork);
             await VerifyLanDevice(device, token);
+            var oldSsid = device.Wifi?.Ssid;
             await device.SetWifiAsync(target, secret, token);
             password.Text = "";
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -91,6 +92,7 @@ public sealed partial class DeskWindow
                         var link = await device.ReadWifiAsync(timeout.Token);
                         if (link.Matches(target))
                         {
+                            TrackSettings(device, "Wi‑Fi", ("Mreža (SSID)", oldSsid, link.Ssid));
                             if (device.IsBluetooth && await device.FindWifiLanAsync(link, timeout.Token) is { } local)
                             {
                                 selected = AddDevice(local);
@@ -116,18 +118,20 @@ public sealed partial class DeskWindow
             {
                 Status(Lang.T("Uređaj još nije potvrdio vezu sa izabranom Wi‑Fi mrežom."), true);
             }
-        })), "primary"));
+        }), issueDevice: device), "primary"));
         var settings = Card("Ime Shelly uređaja");
         var name = new TextBox { Text = device.Info?.AssignedName, MaxLength = 64 };
         settings.Children.Add(name);
         settings.Children.Add(Button(Lang.T("Sačuvaj ime"), () => _ = Run(token => WithDeviceLogin(device, async () =>
         {
             if (demo || string.IsNullOrWhiteSpace(name.Text)) return;
+            var previous = device.Info?.AssignedName;
             await device.SetDeviceNameAsync(name.Text.Trim(), token);
+            TrackSettings(device, Lang.T("Podešavanje"), ("Ime Shelly uređaja", previous, device.Info?.AssignedName));
             Save();
             RenderHero();
             RefreshList();
-        }))));
+        }), issueDevice: device)));
     }
 
     private static Grid WifiRow(params Control[] cells)
@@ -203,11 +207,15 @@ public sealed partial class DeskWindow
             if (recovery.IsVisible) { editor.Children.Add(Text(Lang.T("Posle povratka struje"), 13, "muted")); editor.Children.Add(recovery); }
             editor.Children.Add(Button(Lang.T("Sačuvaj"), () => _ = Run(async inner =>
             {
-                if (demo) return;
-                await device.SavePhysicalInputAsync(id, relays, input, Value(type) ?? "", Value(mode), inner, Value(recovery));
+                var verified = demo ? input with { Type = Value(type), RelayMode = Value(mode), PowerOn = Value(recovery) } :
+                    await device.SavePhysicalInputAsync(id, relays, input, Value(type) ?? "", Value(mode), inner, Value(recovery));
+                TrackSettings(device, Lang.F($"Ulaz {id + 1}"),
+                    ("Tip ulaza", KnownSettingLabel(input.Type), KnownSettingLabel(verified.Type)),
+                    ("Način rada releja", KnownSettingLabel(input.RelayMode), KnownSettingLabel(verified.RelayMode)),
+                    ("Posle povratka struje", KnownSettingLabel(input.PowerOn), KnownSettingLabel(verified.PowerOn)));
                 Status(Lang.T("Podešavanja ulaza su sačuvana."));
                 Dispatcher.UIThread.Post(() => _ = LoadInput());
-            }), "primary"));
+            }, issueDevice: device), "primary"));
         }));
     }
 
@@ -245,9 +253,19 @@ public sealed partial class DeskWindow
                 editor.Children.Add(TimerRow("Odloži primenu stanja", restoreDelay, delay));
             editor.Children.Add(Button(Lang.T("Sačuvaj"), () => _ = Run(async inner =>
             {
-                if (!demo) await device.SaveRelayPowerAsync(id, Value(startup)!, settings.RestoreDelayEnabled.HasValue ? restoreDelay.IsChecked : null, settings.RestoreDelayEnabled.HasValue ? ReadSeconds(delay) : null, inner);
+                var previous = demo ? settings : await device.ReadRelaySettingsAsync(id, inner);
+                bool? delayed = previous.RestoreDelayEnabled.HasValue ? restoreDelay.IsChecked : null;
+                double? seconds = delayed.HasValue ? ReadSeconds(delay) : null;
+                var start = Value(startup)!;
+                if (!demo) await device.SaveRelayPowerAsync(id, start, delayed, seconds, inner);
+                var verified = demo ? previous with { PowerOn = start, RestoreDelayEnabled = delayed, RestoreDelay = seconds } :
+                    await device.ReadRelaySettingsAsync(id, inner);
+                TrackSettings(device, Lang.F($"Relej {id + 1}"),
+                    ("Posle povratka struje", KnownSettingLabel(previous.PowerOn), KnownSettingLabel(verified.PowerOn)),
+                    ("Odloži primenu stanja", SettingTime(previous.RestoreDelayEnabled, previous.RestoreDelay),
+                        SettingTime(verified.RestoreDelayEnabled, verified.RestoreDelay)));
                 Status(Lang.T("Stanje releja posle povratka struje sačuvano je na uređaju."));
-            })));
+            }, issueDevice: device)));
             editor.Children.Add(TimerRow("Automatsko uključivanje", autoOn, onDelay));
             editor.Children.Add(TimerRow("Automatsko isključivanje", autoOff, offDelay));
             editor.Children.Add(Button(Lang.T("Sačuvaj automatske tajmere"), () => _ = Run(async inner =>
@@ -255,9 +273,17 @@ public sealed partial class DeskWindow
                 var on = ReadSeconds(onDelay); var off = ReadSeconds(offDelay);
                 if ((autoOn.IsChecked == true && on <= 0) || (autoOff.IsChecked == true && off <= 0))
                     throw new DeskInputException(Lang.T("Unesi trajanje u sekundama. Uključen automatski tajmer mora imati trajanje veće od nule."));
-                if (!demo) await device.SaveRelayAutoAsync(id, autoOn.IsChecked == true, on, autoOff.IsChecked == true, off, inner);
+                var previous = demo ? settings : await device.ReadRelaySettingsAsync(id, inner);
+                var turnOn = autoOn.IsChecked == true;
+                var turnOff = autoOff.IsChecked == true;
+                if (!demo) await device.SaveRelayAutoAsync(id, turnOn, on, turnOff, off, inner);
+                var verified = demo ? previous with { AutoOn = turnOn, AutoOnDelay = on, AutoOff = turnOff, AutoOffDelay = off } :
+                    await device.ReadRelaySettingsAsync(id, inner);
+                TrackSettings(device, Lang.F($"Relej {id + 1}"),
+                    ("Automatsko uključivanje", SettingTime(previous.AutoOn, previous.AutoOnDelay), SettingTime(verified.AutoOn, verified.AutoOnDelay)),
+                    ("Automatsko isključivanje", SettingTime(previous.AutoOff, previous.AutoOffDelay), SettingTime(verified.AutoOff, verified.AutoOffDelay)));
                 Status(Lang.T("Automatski tajmeri sačuvani su na uređaju."));
-            }), "primary"));
+            }, issueDevice: device), "primary"));
             var countdown = Text("", 13, "muted");
             var duration = Seconds(30);
             var oneShot = Row();

@@ -56,9 +56,10 @@ public sealed partial class DeskWindow : Window
         timer.Tick += Tick;
         timer.Start();
         Closing += InstallAppUpdateOnClose;
-        Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); windowsAlerts.Dispose(); };
+        Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); StopTray(); windowsAlerts.Dispose(); };
         Opened += async (_, _) =>
         {
+            StartTray();
             StartAppUpdateChecks();
             if (demo) return;
             if (selected is not null) await RefreshCurrent();
@@ -88,6 +89,7 @@ public sealed partial class DeskWindow : Window
 
     private void Save()
     {
+        RefreshTrayMenu();
         if (demo) return;
         saved = saved with { Devices = devices.Select(device => device.Snapshot()).ToArray(), Activity = activity.Snapshot(), Scenes = scenes.ToArray() };
         new WorkspaceStore(profile).Save(saved);
@@ -117,6 +119,8 @@ public sealed partial class DeskWindow : Window
         activity.ObserveRelay(selected.SceneKey, selected.Name, 0, true, "input", DateTimeOffset.UtcNow.AddMinutes(-14));
         LoadPowerDemo();
         scenes.Add(new("Večernje svetlo", [new("lan", selected.SceneKey, selected.Name, "switch", 0, "on")]));
+        TrackSettings(selected, Lang.F($"Relej {1}"),
+            ("Posle povratka struje", KnownSettingLabel("on"), KnownSettingLabel("restore_last")));
         Status(Lang.T("Probni podaci"));
     }
 
@@ -130,7 +134,8 @@ public sealed partial class DeskWindow : Window
             _ = Run(MonitorDevices, false, lockDeviceList: false);
     }
 
-    private async Task Run(Func<CancellationToken, Task> work, bool showErrors = true, string? message = null, bool lockDeviceList = true)
+    private async Task Run(Func<CancellationToken, Task> work, bool showErrors = true, string? message = null,
+        bool lockDeviceList = true, ShellyDevice? issueDevice = null)
     {
         if (busy || lifetime.IsCancellationRequested) return;
         busy = true;
@@ -141,6 +146,7 @@ public sealed partial class DeskWindow : Window
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception ex) when (showErrors)
         {
+            if (issueDevice is not null) RecordDeviceIssue(issueDevice, ex);
             var messageText = DeskErrors.Describe(ex);
             Status(messageText, true);
             await Confirm(Lang.T("Greška"), Text(messageText), Lang.T("U redu"), false);
@@ -319,7 +325,7 @@ public sealed partial class DeskWindow : Window
                 RefreshLiveDevice(device);
                 throw;
             }
-        }, message: "Čitam identitet i stanje uređaja…", lockDeviceList: false);
+        }, message: "Čitam identitet i stanje uređaja…", lockDeviceList: false, issueDevice: device);
     }
 
     private async Task ReadDevice(ShellyDevice device, CancellationToken token, bool identify, bool reportStatus = true)
@@ -453,7 +459,9 @@ public sealed partial class DeskWindow : Window
         if (await Confirm(device.ModelLabel, name, Lang.T("Sačuvaj")) && !string.IsNullOrWhiteSpace(name.Text))
             await WithDeviceLogin(device, async () =>
             {
+                var previous = device.Info?.AssignedName;
                 await device.SetDeviceNameAsync(name.Text.Trim(), token);
+                TrackSettings(device, Lang.T("Podešavanje"), ("Ime Shelly uređaja", previous, device.Info?.AssignedName));
                 Save();
                 RefreshWorkspace();
             });

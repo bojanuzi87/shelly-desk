@@ -38,6 +38,7 @@ public sealed partial class DeskWindow
                 catch (Exception ex) when (!token.IsCancellationRequested)
                 {
                     target.Online = ex is LoginException;
+                    RecordDeviceIssue(target, ex);
                 }
                 ObserveMonitoring(target);
                 if (before != target.Online)

@@ -68,7 +68,7 @@ public sealed partial class DeskWindow
             ("scenes", "Scene", "M12,1 L15,8 L23,12 L15,16 L12,23 L8,16 L1,12 L8,8 Z M12,6 L10,10 L6,12 L10,14 L12,18 L14,14 L18,12 L14,10 Z"),
             ("overview", "Pregled rasporeda", calendar),
             ("cloud", "Shelly Cloud", "M6,21 A5,5 0 0 1 4,11 A8,8 0 0 1 19,8 A7,7 0 0 1 19,21 Z"),
-            ("log", "Dnevnik releja", "M3,2 H21 V22 H3 Z M5,4 V20 H19 V4 Z M7,7 H17 V9 H7 Z M7,11 H17 V13 H7 Z M7,15 H14 V17 H7 Z"),
+            ("log", "Dnevnik", "M3,2 H21 V22 H3 Z M5,4 V20 H19 V4 Z M7,7 H17 V9 H7 Z M7,11 H17 V13 H7 Z M7,15 H14 V17 H7 Z"),
             ("workspace", "Podešavanje", "M10,1 H14 L15,4 L18,5 L21,4 L23,8 L21,10 V14 L23,16 L21,20 L18,19 L15,20 L14,23 H10 L9,20 L6,19 L3,20 L1,16 L3,14 V10 L1,8 L3,4 L6,5 L9,4 Z M12,8 A4,4 0 1 0 12.01,8")
         };
         var section = sections.FirstOrDefault(item => item.Key == page);
@@ -443,6 +443,7 @@ public sealed partial class DeskWindow
     {
         var details = Card("Dijagnostika veze");
         if (selected is not { } device) return;
+        details.Children.Add(Button(Lang.T("Dijagnostički izveštaj"), () => _ = Run(token => ExportDeviceReport(device, token)), "primary"));
         details.Children.Add(Button(Lang.T("Proveri vezu"), () => _ = Run(async token =>
         {
             if (demo) return;
@@ -457,7 +458,7 @@ public sealed partial class DeskWindow
                 RenderHero();
                 Status(check.Available == true ? Lang.T("Dostupan") : Lang.T("Nedostupan"), check.Available == false);
             }
-        })));
+        }, issueDevice: device)));
         RenderNativeBackup(device);
         var stats = device.SystemStatus ?? SystemDiagnostics.FromStatus(state);
         var row = Row();
@@ -490,6 +491,7 @@ public sealed partial class DeskWindow
         if (activity.Relays.Count == 0) log.Children.Add(Text(Lang.T("Još nema zabeleženih promena releja."), 13, "muted"));
         foreach (var entry in activity.Relays.Take(60))
             log.Children.Add(Text($"{entry.When}   ·   {entry.Device}   ·   {entry.Relay}   ·   {entry.State}   ·   {entry.Source}"));
+        RenderSettingHistory();
     }
 
     private void ShowCloud(object? sender, RoutedEventArgs e) => SwitchPage("cloud");
@@ -523,6 +525,7 @@ public sealed partial class DeskWindow
 
     private async Task<bool> Confirm(string title, Control content, string label, bool cancel = true)
     {
+        if (WindowState == WindowState.Minimized) BringMainWindow();
         var footer = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7, HorizontalAlignment = HorizontalAlignment.Right };
         var dialog = new Window { Title = "Shelly Desk", Width = 460, SizeToContent = SizeToContent.Height, CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner };

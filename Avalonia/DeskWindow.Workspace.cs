@@ -278,10 +278,20 @@ public sealed partial class DeskWindow
                     if (changed.Count > 0)
                     {
                         await device.WriteLightingAsync(channel, isNight, changed, inner);
+                        TrackSettings(device, channel.Name, changed.Select(pair =>
+                        {
+                            var label = pair.Key switch
+                            {
+                                "active_between" => "Period noćnog režima",
+                                _ when pair.Key == switchKey => "Noćni režim",
+                                _ => options.First(option => option.Key == pair.Key).Label
+                            };
+                            return (label, original[pair.Key]?.ToString(), pair.Value?.ToString());
+                        }).ToArray());
                         foreach (var pair in changed) original[pair.Key] = pair.Value?.DeepClone();
                     }
                     Status(Lang.T("Podešavanja su sačuvana."));
-                })), "primary"));
+                }), issueDevice: device), "primary"));
                 fields.Children.Add(form);
             }
         }))));

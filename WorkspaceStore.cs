@@ -14,7 +14,8 @@ internal sealed record DeskSettings(
     SavedDevice[] Devices, string? CloudServer = null, string? CloudSecret = null,
     bool AutoRefresh = true, SavedScene[]? Scenes = null, bool AutoFirmware = true,
     string? CloudGrant = null, string[]? HiddenCloudDevices = null, Dictionary<string, SavedNativeBackup>? NativeBackups = null,
-    SavedActivity? Activity = null, string[]? DeviceAlerts = null, bool AutoRefreshInitialized = false);
+    SavedActivity? Activity = null, string[]? DeviceAlerts = null, bool AutoRefreshInitialized = false,
+    DeviceSettingChange[]? SettingHistory = null, DeviceIssue[]? DeviceIssues = null);
 
 internal sealed class WorkspaceStore(string directory)
 {
