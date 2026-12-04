@@ -64,9 +64,10 @@ internal static partial class AppUpdates
             assets.FirstOrDefault(item => item.Str("name") == file && item.Str("state") == "uploaded") is not { } entry ||
             entry.Str("browser_download_url") != expected.AbsoluteUri ||
             entry.Str("digest") is not { } digest || !Sha256Digest().IsMatch(digest) ||
-            entry.Number("size") is not (> 0 and <= MaximumArchiveBytes and var size) || Math.Truncate(size) != size)
+            entry.At("size") is not JsonValue jsonSize || !jsonSize.TryGetValue<long>(out var size) ||
+            size is <= 0 or > MaximumArchiveBytes)
             throw InvalidPackage();
-        return new(version, expected, digest[7..], (long)size);
+        return new(version, expected, digest[7..], size);
     }
 
     internal static async Task<PreparedAppUpdate> PrepareAsync(AppRelease release, Action<int> progress, CancellationToken token)
