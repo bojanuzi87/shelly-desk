@@ -1,0 +1,2457 @@
+{
+  "Ukloni sa liste": [
+    "Remove from list",
+    "Aus Liste entfernen"
+  ],
+  "_Uređaji": [
+    "_Devices",
+    "_Geräte"
+  ],
+  "Pretraži lokalnu mrežu": [
+    "Scan local network",
+    "Lokales Netzwerk durchsuchen"
+  ],
+  "Pretraži Bluetooth": [
+    "Scan Bluetooth",
+    "Bluetooth-Suche starten"
+  ],
+  "Bluetooth podešavanja Windowsa": [
+    "Windows Bluetooth settings",
+    "Windows-Bluetooth-Einstellungen"
+  ],
+  "Dodaj po IP adresi": [
+    "Add by IP address",
+    "Per IP-Adresse hinzufügen"
+  ],
+  "Osveži izabrani uređaj": [
+    "Refresh selected device",
+    "Ausgewähltes Gerät aktualisieren"
+  ],
+  "Ukloni iz zapamćenih": [
+    "Remove saved device",
+    "Gespeichertes Gerät entfernen"
+  ],
+  "_Prikaz": [
+    "_View",
+    "_Ansicht"
+  ],
+  "Automatski osvežavaj stanje": [
+    "Refresh status automatically",
+    "Status automatisch aktualisieren"
+  ],
+  "Automatski proveravaj firmver": [
+    "Check firmware automatically",
+    "Firmware automatisch prüfen"
+  ],
+  "Otvori scene": [
+    "Open scenes",
+    "Szenen öffnen"
+  ],
+  "Otvori Shelly Cloud": [
+    "Open Shelly Cloud",
+    "Shelly Cloud öffnen"
+  ],
+  "Po_moć": [
+    "_Help",
+    "_Hilfe"
+  ],
+  "O programu": [
+    "About",
+    "Über das Programm"
+  ],
+  "Traka sa komandama": [
+    "Command ribbon",
+    "Befehlsleiste"
+  ],
+  "Mreža": [
+    "Network",
+    "Netzwerk"
+  ],
+  "Pronađi uređaje na lokalnoj mreži": [
+    "Find devices on the local network",
+    "Geräte im lokalen Netzwerk finden"
+  ],
+  "Pronađi Shelly Bluetooth uređaje": [
+    "Find Shelly Bluetooth devices",
+    "Shelly-Bluetooth-Geräte finden"
+  ],
+  "Dodaj po IP-u": [
+    "Add by IP",
+    "Per IP hinzufügen"
+  ],
+  "Pronalaženje uređaja": [
+    "Device discovery",
+    "Gerätesuche"
+  ],
+  "Osveži": [
+    "Refresh",
+    "Aktualisieren"
+  ],
+  "Ukloni": [
+    "Remove",
+    "Entfernen"
+  ],
+  "Izabrani uređaj": [
+    "Selected device",
+    "Ausgewähltes Gerät"
+  ],
+  "Scene": [
+    "Scenes",
+    "Szenen"
+  ],
+  "Firmver": [
+    "Firmware",
+    "Firmware"
+  ],
+  "Radni prostor": [
+    "Workspace",
+    "Arbeitsbereich"
+  ],
+  "Uređaji": [
+    "Devices",
+    "Geräte"
+  ],
+  "Pretraži listu uređaja": [
+    "Search device list",
+    "Geräteliste durchsuchen"
+  ],
+  "Traži po imenu, modelu, IP ili MAC adresi": [
+    "Search by name, model, IP or MAC address",
+    "Nach Name, Modell, IP- oder MAC-Adresse suchen"
+  ],
+  "Pretraži uređaje": [
+    "Search devices",
+    "Geräte suchen"
+  ],
+  "Samo omiljeni": [
+    "Favourites only",
+    "Nur Favoriten"
+  ],
+  "Nedostupan": [
+    "Unavailable",
+    "Nicht erreichbar"
+  ],
+  "Ime još nije dodeljeno": [
+    "No name assigned yet",
+    "Noch kein Name vergeben"
+  ],
+  "IP adresa ili naziv uređaja": [
+    "IP address or device name",
+    "IP-Adresse oder Gerätename"
+  ],
+  "Dodaj": [
+    "Add",
+    "Hinzufügen"
+  ],
+  "Na primer 192.168.1.40 ili shellyplus1.local": [
+    "For example, 192.168.1.40 or shellyplus1.local",
+    "Zum Beispiel 192.168.1.40 oder shellyplus1.local"
+  ],
+  "☆ Omiljeni": [
+    "☆ Favourite",
+    "☆ Favorit"
+  ],
+  "Pregled": [
+    "Overview",
+    "Übersicht"
+  ],
+  "Izaberi Shelly uređaj": [
+    "Select a Shelly device",
+    "Shelly-Gerät auswählen"
+  ],
+  "Pretraži lokalnu mrežu, pokreni Bluetooth pretragu ili poveži Shelly Cloud nalog.": [
+    "Scan the local network, search over Bluetooth or connect your Shelly Cloud account.",
+    "Lokales Netzwerk durchsuchen, Bluetooth-Suche starten oder Shelly-Cloud-Konto verbinden."
+  ],
+  "Identitet uređaja": [
+    "Device identity",
+    "Geräteinformationen"
+  ],
+  "IP adresa · ": [
+    "IP address · ",
+    "IP-Adresse · "
+  ],
+  "Upari Bluetooth": [
+    "Pair Bluetooth",
+    "Bluetooth koppeln"
+  ],
+  "Podesi uređaj": [
+    "Set up device",
+    "Gerät einrichten"
+  ],
+  "Otvori Cloud nalog": [
+    "Open Cloud account",
+    "Cloud-Konto öffnen"
+  ],
+  "Kontrole": [
+    "Controls",
+    "Steuerung"
+  ],
+  "Rasveta": [
+    "Lighting",
+    "Beleuchtung"
+  ],
+  "Izaberi izlaz za rasvetu": [
+    "Select lighting output",
+    "Lichtausgang auswählen"
+  ],
+  "Učitaj podešavanja": [
+    "Load settings",
+    "Einstellungen laden"
+  ],
+  "Relej i tajmeri": [
+    "Relay and timers",
+    "Relais und Timer"
+  ],
+  "Izaberi relej": [
+    "Select relay",
+    "Relais auswählen"
+  ],
+  "Učitaj sa uređaja": [
+    "Load from device",
+    "Vom Gerät laden"
+  ],
+  "Posle povratka struje": [
+    "After power is restored",
+    "Nach Rückkehr der Stromversorgung"
+  ],
+  "Stanje releja posle povratka struje": [
+    "Relay state after power is restored",
+    "Relaiszustand nach Rückkehr der Stromversorgung"
+  ],
+  "Odloži primenu stanja": [
+    "Delay applying the state",
+    "Übernahme des Zustands verzögern"
+  ],
+  "Odlaganje posle povratka struje u sekundama": [
+    "Delay after power is restored in seconds",
+    "Verzögerung nach Rückkehr der Stromversorgung in Sekunden"
+  ],
+  "Sačuvaj stanje posle povratka struje": [
+    "Save power restoration state",
+    "Zustand nach Stromausfall speichern"
+  ],
+  "Automatski tajmeri": [
+    "Automatic timers",
+    "Automatische Timer"
+  ],
+  "Uključi posle isključivanja": [
+    "Turn on after switching off",
+    "Nach dem Ausschalten einschalten"
+  ],
+  "Odlaganje automatskog uključivanja u sekundama": [
+    "Automatic switch-on delay in seconds",
+    "Verzögerung für automatisches Einschalten in Sekunden"
+  ],
+  "Isključi posle uključivanja": [
+    "Turn off after switching on",
+    "Nach dem Einschalten ausschalten"
+  ],
+  "Odlaganje automatskog isključivanja u sekundama": [
+    "Automatic switch-off delay in seconds",
+    "Verzögerung für automatisches Ausschalten in Sekunden"
+  ],
+  "Sačuvaj automatske tajmere": [
+    "Save automatic timers",
+    "Automatische Timer speichern"
+  ],
+  "Jednokratni tajmer": [
+    "One-shot timer",
+    "Einmaltimer"
+  ],
+  "Osveži tajmer": [
+    "Refresh timer",
+    "Timer aktualisieren"
+  ],
+  "Otkaži tajmer": [
+    "Cancel timer",
+    "Timer abbrechen"
+  ],
+  "Radnja jednokratnog tajmera": [
+    "One-shot timer action",
+    "Aktion des Einmaltimers"
+  ],
+  "Uključi pa isključi": [
+    "Turn on, then off",
+    "Ein- und danach ausschalten"
+  ],
+  "Isključi pa uključi": [
+    "Turn off, then on",
+    "Aus- und danach einschalten"
+  ],
+  "Trajanje jednokratnog tajmera u sekundama": [
+    "One-shot timer duration in seconds",
+    "Dauer des Einmaltimers in Sekunden"
+  ],
+  "Pokreni": [
+    "Start",
+    "Starten"
+  ],
+  "Rasporedi": [
+    "Schedules",
+    "Zeitpläne"
+  ],
+  "Izaberi relej za rasporede": [
+    "Select relay for schedules",
+    "Relais für Zeitpläne auswählen"
+  ],
+  "Rasporedi na uređaju": [
+    "Schedules on the device",
+    "Zeitpläne auf dem Gerät"
+  ],
+  "Vreme (24 h)": [
+    "Time (24 h)",
+    "Uhrzeit (24 h)"
+  ],
+  "Dani": [
+    "Days",
+    "Tage"
+  ],
+  "Radnja": [
+    "Action",
+    "Aktion"
+  ],
+  "Uređaj nema sačuvanih rasporeda.": [
+    "There are no saved schedules on the device.",
+    "Auf dem Gerät sind keine Zeitpläne gespeichert."
+  ],
+  "Novi raspored": [
+    "New schedule",
+    "Neuer Zeitplan"
+  ],
+  "Uključi / isključi": [
+    "Enable / disable",
+    "Aktivieren / deaktivieren"
+  ],
+  "Obriši izabrani": [
+    "Delete selected",
+    "Auswahl löschen"
+  ],
+  "Obriši sve": [
+    "Delete all",
+    "Alle löschen"
+  ],
+  "Aktivan raspored": [
+    "Active schedule",
+    "Aktiver Zeitplan"
+  ],
+  "Napredni termin (cron)": [
+    "Advanced scheduling (cron)",
+    "Erweiterte Zeitplanung (Cron)"
+  ],
+  "Vreme rasporeda u 24-časovnom formatu HH:mm": [
+    "Schedule time in 24-hour HH:mm format",
+    "Uhrzeit des Zeitplans im 24-Stunden-Format HH:mm"
+  ],
+  "Shelly prikaz u 12 h · 8:00 AM": [
+    "Shelly 12-hour display · 8:00 AM",
+    "Shelly-Anzeige im 12-Stunden-Format · 8:00 AM"
+  ],
+  "Cron izraz rasporeda": [
+    "Schedule cron expression",
+    "Cron-Ausdruck des Zeitplans"
+  ],
+  "Na primer 0 30 19 * * MON-FRI ili @sunset * * MON-FRI": [
+    "For example, 0 30 19 * * MON-FRI or @sunset * * MON-FRI",
+    "Zum Beispiel 0 30 19 * * MON-FRI oder @sunset * * MON-FRI"
+  ],
+  "Relej za raspored": [
+    "Relay for schedule",
+    "Relais für den Zeitplan"
+  ],
+  "Radnja rasporeda": [
+    "Schedule action",
+    "Aktion des Zeitplans"
+  ],
+  "Vrati posle": [
+    "Revert after",
+    "Zurückschalten nach"
+  ],
+  "Opcionalno trajanje u sekundama": [
+    "Optional duration in seconds",
+    "Optionale Dauer in Sekunden"
+  ],
+  "Prazno za promenu bez odbrojavanja": [
+    "Leave blank to switch without a countdown",
+    "Für das Schalten ohne Countdown leer lassen"
+  ],
+  "Postojeće radnje rasporeda biće zadržane.": [
+    "The existing schedule actions will be kept.",
+    "Die vorhandenen Aktionen des Zeitplans bleiben erhalten."
+  ],
+  "Sačuvaj raspored": [
+    "Save schedule",
+    "Zeitplan speichern"
+  ],
+  "Proveri sledeći termin": [
+    "Check next occurrence",
+    "Nächsten Termin prüfen"
+  ],
+  "Podešavanje": [
+    "Settings",
+    "Einstellungen"
+  ],
+  "Ime Shelly uređaja": [
+    "Shelly device name",
+    "Shelly-Gerätename"
+  ],
+  "Sačuvaj ime": [
+    "Save name",
+    "Namen speichern"
+  ],
+  "Wi‑Fi": [
+    "Wi‑Fi",
+    "WLAN"
+  ],
+  "Pronađi mreže": [
+    "Find networks",
+    "Netzwerke suchen"
+  ],
+  "Dostupne Wi‑Fi mreže": [
+    "Available Wi‑Fi networks",
+    "Verfügbare WLAN-Netzwerke"
+  ],
+  "Mreža (SSID)": [
+    "Network (SSID)",
+    "Netzwerk (SSID)"
+  ],
+  "Jačina signala": [
+    "Signal strength",
+    "Signalstärke"
+  ],
+  "Kanal": [
+    "Channel",
+    "Kanal"
+  ],
+  "Zaštita": [
+    "Security",
+    "Sicherheit"
+  ],
+  "Klikni na „Pronađi mreže“ ili unesi SSID ručno.": [
+    "Click “Find networks” or enter the SSID manually.",
+    "Auf „Netzwerke suchen“ klicken oder die SSID manuell eingeben."
+  ],
+  "Naziv mreže (SSID)": [
+    "Network name (SSID)",
+    "Netzwerkname (SSID)"
+  ],
+  "Wi‑Fi lozinka": [
+    "Wi‑Fi password",
+    "WLAN-Passwort"
+  ],
+  "Sačuvaj i poveži": [
+    "Save and connect",
+    "Speichern und verbinden"
+  ],
+  "Dostupne nadogradnje": [
+    "Available updates",
+    "Verfügbare Updates"
+  ],
+  "Proveri zapamćene uređaje": [
+    "Check saved devices",
+    "Gespeicherte Geräte prüfen"
+  ],
+  "Nadogradnja firmvera": [
+    "Firmware update",
+    "Firmware-Update"
+  ],
+  "Napredak nadogradnje firmvera": [
+    "Firmware update progress",
+    "Fortschritt des Firmware-Updates"
+  ],
+  "Proveri verziju": [
+    "Check version",
+    "Version prüfen"
+  ],
+  "Instaliraj nadogradnju": [
+    "Install update",
+    "Update installieren"
+  ],
+  "Ponovo pokreni uređaj": [
+    "Restart device",
+    "Gerät neu starten"
+  ],
+  "Dijagnostika": [
+    "Diagnostics",
+    "Diagnose"
+  ],
+  "Odgovor sa statusom uređaja": [
+    "Device status response",
+    "Statusantwort des Geräts"
+  ],
+  "Zapamćene scene": [
+    "Saved scenes",
+    "Gespeicherte Szenen"
+  ],
+  "Nova scena": [
+    "New scene",
+    "Neue Szene"
+  ],
+  "Naziv nove scene": [
+    "New scene name",
+    "Name der neuen Szene"
+  ],
+  "Unesi naziv nove scene": [
+    "Enter a name for the new scene",
+    "Namen für die neue Szene eingeben"
+  ],
+  "Sačuvaj naziv": [
+    "Save name",
+    "Namen speichern"
+  ],
+  "Naziv scene": [
+    "Scene name",
+    "Szenenname"
+  ],
+  "Dodaj komandu": [
+    "Add command",
+    "Befehl hinzufügen"
+  ],
+  "Osveži uređaj u listi da učitaš njegove kanale za izbor u sceni.": [
+    "Refresh a device in the list to load its channels for the scene.",
+    "Gerät in der Liste aktualisieren, um seine Kanäle für die Szene zu laden."
+  ],
+  "Uređaj i kanal": [
+    "Device and channel",
+    "Gerät und Kanal"
+  ],
+  "Komanda scene": [
+    "Scene command",
+    "Szenenbefehl"
+  ],
+  "Vrednost u procentima": [
+    "Value in percent",
+    "Wert in Prozent"
+  ],
+  "Shelly Cloud nalog u aplikaciji": [
+    "Shelly Cloud account in the app",
+    "Shelly-Cloud-Konto in der App"
+  ],
+  "Prijavi se e‑poštom": [
+    "Sign in with email",
+    "Per E-Mail anmelden"
+  ],
+  "Osveži Cloud uređaje": [
+    "Refresh Cloud devices",
+    "Cloud-Geräte aktualisieren"
+  ],
+  "Prikaži uklonjene": [
+    "Show removed devices",
+    "Entfernte Geräte anzeigen"
+  ],
+  "Odjavi se": [
+    "Sign out",
+    "Abmelden"
+  ],
+  "Pristup autorizacionim ključem": [
+    "Access with an authorisation key",
+    "Zugriff mit Autorisierungsschlüssel"
+  ],
+  "Server naloga": [
+    "Account server",
+    "Kontoserver"
+  ],
+  "Autorizacioni ključ": [
+    "Authorisation key",
+    "Autorisierungsschlüssel"
+  ],
+  "Sačuvaj ključ": [
+    "Save key",
+    "Schlüssel speichern"
+  ],
+  "Device ID za ručni unos": [
+    "Device ID for manual entry",
+    "Geräte-ID für manuelle Eingabe"
+  ],
+  "Proveri i dodaj": [
+    "Verify and add",
+    "Prüfen und hinzufügen"
+  ],
+  "Otkaži prijavu": [
+    "Cancel sign-in",
+    "Anmeldung abbrechen"
+  ],
+  "Otvori pregledač": [
+    "Open browser",
+    "Browser öffnen"
+  ],
+  "Datum i lokalno vreme računara": [
+    "Computer date and local time",
+    "Datum und Ortszeit des Computers"
+  ],
+  "Spremno za pretragu uređaja.": [
+    "Ready to search for devices.",
+    "Bereit für die Gerätesuche."
+  ],
+  "Ručno dovrši prijavu": [
+    "Complete sign-in manually",
+    "Anmeldung manuell abschließen"
+  ],
+  "Ako pregledač ne može da otvori 127.0.0.1, kopirajte celu adresu iz adresne trake i nalepite je ovde.": [
+    "If the browser cannot open 127.0.0.1, copy the full URL from the address bar and paste it here.",
+    "Falls der Browser 127.0.0.1 nicht öffnen kann, die vollständige Adresse aus der Adressleiste hier einfügen."
+  ],
+  "Završi prijavu": [
+    "Complete sign-in",
+    "Anmeldung abschließen"
+  ],
+  "Povratna adresa iz pregledača": [
+    "Callback URL from the browser",
+    "Rückleitungsadresse aus dem Browser"
+  ],
+  "Windows Bluetooth pomoćni proces nije pokrenut.": [
+    "The Windows Bluetooth helper could not start.",
+    "Das Windows-Bluetooth-Hilfsprogramm konnte nicht gestartet werden."
+  ],
+  "Windows nije pronašao Bluetooth adapter. Proverite da li je adapter priključen i ima li instaliran drajver.": [
+    "Windows could not find a Bluetooth adapter. Check the adapter and its driver.",
+    "Windows hat keinen Bluetooth-Adapter gefunden. Adapter und Treiber prüfen."
+  ],
+  "Bluetooth adapter je pronađen, ali ne podržava Bluetooth Low Energy (BLE).": [
+    "The Bluetooth adapter does not support Bluetooth Low Energy (BLE).",
+    "Der Bluetooth-Adapter unterstützt Bluetooth Low Energy (BLE) nicht."
+  ],
+  "Bluetooth je isključen. Pokrenite pretragu za pokušaj uključivanja ili ga uključite u Windows podešavanjima.": [
+    "Bluetooth is off. Start a scan to try turning it on or enable it in Windows settings.",
+    "Bluetooth ist ausgeschaltet. Suche starten, um es einzuschalten, oder Bluetooth in den Windows-Einstellungen aktivieren."
+  ],
+  "Windows je onemogućio Bluetooth. Proverite režim rada u avionu i Bluetooth podešavanja.": [
+    "Windows has disabled Bluetooth. Check flight mode and Bluetooth settings.",
+    "Windows hat Bluetooth deaktiviert. Flugmodus und Bluetooth-Einstellungen prüfen."
+  ],
+  "Windows je prekinuo Bluetooth pretragu. Proverite da li je Bluetooth uključen i dostupan.": [
+    "Windows stopped the Bluetooth scan. Check that Bluetooth is on and available.",
+    "Windows hat die Bluetooth-Suche beendet. Prüfen, ob Bluetooth aktiviert und verfügbar ist."
+  ],
+  "Windows nije dozvolio Bluetooth pretragu. Proverite dozvole za Bluetooth i obližnje uređaje.": [
+    "Windows did not allow the Bluetooth scan. Check permissions for Bluetooth and nearby devices.",
+    "Windows hat die Bluetooth-Suche verweigert. Berechtigungen für Bluetooth und Geräte in der Nähe prüfen."
+  ],
+  "Windows pravila na ovom računaru blokiraju Bluetooth pretragu.": [
+    "Windows policies on this computer block Bluetooth scanning.",
+    "Windows-Richtlinien blockieren die Bluetooth-Suche auf diesem Computer."
+  ],
+  "Bluetooth pretraga je zauzeta. Zatvorite drugu pretragu i pokušajte ponovo.": [
+    "Bluetooth scanning is busy. Close the other scan and try again.",
+    "Die Bluetooth-Suche ist belegt. Andere Suche schließen und erneut versuchen."
+  ],
+  "Isteklo je vreme za odgovor Bluetooth uređaja.": [
+    "The Bluetooth device did not respond in time.",
+    "Das Bluetooth-Gerät hat nicht rechtzeitig geantwortet."
+  ],
+  "Uređaj je van dometa. Približite se uređaju i ponovite pretragu.": [
+    "The device is out of range. Move closer and scan again.",
+    "Das Gerät ist außer Reichweite. Näher herangehen und erneut suchen."
+  ],
+  "Shelly Bluetooth komande nisu dostupne. Proverite domet, podršku za Bluetooth RPC i uparivanje.": [
+    "Shelly Bluetooth commands are unavailable. Check range, Bluetooth RPC support and pairing.",
+    "Shelly-Bluetooth-Befehle sind nicht verfügbar. Reichweite, Bluetooth-RPC-Unterstützung und Kopplung prüfen."
+  ],
+  "Bluetooth uparivanje nije uspelo. Uključite režim uparivanja na uređaju i pokušajte ponovo.": [
+    "Bluetooth pairing failed. Enable pairing mode on the device and try again.",
+    "Bluetooth-Kopplung fehlgeschlagen. Kopplungsmodus am Gerät aktivieren und erneut versuchen."
+  ],
+  "Bluetooth radnja nije uspela. Proverite adapter i vezu sa uređajem.": [
+    "The Bluetooth operation failed. Check the adapter and device connection.",
+    "Bluetooth-Vorgang fehlgeschlagen. Adapter und Geräteverbindung prüfen."
+  ],
+  "Shelly Cloud traži da se ponovo prijaviš.": [
+    "Shelly Cloud requires you to sign in again.",
+    "Shelly Cloud erfordert eine erneute Anmeldung."
+  ],
+  "Prijavite se na Shelly Cloud da biste preuzeli listu uređaja.": [
+    "Sign in to Shelly Cloud to load the device list.",
+    "Bei Shelly Cloud anmelden, um die Geräteliste zu laden."
+  ],
+  "Shelly Cloud nije učitao listu uređaja (HTTP {0}).": [
+    "Shelly Cloud could not load the device list (HTTP {0}).",
+    "Shelly Cloud konnte die Geräteliste nicht laden (HTTP {0})."
+  ],
+  "Veza sa Shelly Cloud serverom nije uspostavljena.": [
+    "Could not connect to the Shelly Cloud server.",
+    "Verbindung zum Shelly-Cloud-Server konnte nicht hergestellt werden."
+  ],
+  "Shelly Cloud nije vratio ispravnu listu uređaja.": [
+    "Shelly Cloud did not return a valid device list.",
+    "Shelly Cloud hat keine gültige Geräteliste zurückgegeben."
+  ],
+  "Ovaj kanal nema Cloud komandu.": [
+    "This channel has no Cloud command.",
+    "Für diesen Kanal gibt es keinen Cloud-Befehl."
+  ],
+  "Shelly Cloud je zatvorio vezu pre potvrde komande. Osvežite stanje uređaja.": [
+    "Shelly Cloud closed the connection before confirming the command. Refresh the device status.",
+    "Shelly Cloud hat die Verbindung vor der Befehlsbestätigung geschlossen. Gerätestatus aktualisieren."
+  ],
+  "Shelly Cloud je vratio prevelik odgovor.": [
+    "The Shelly Cloud response was too large.",
+    "Die Antwort von Shelly Cloud war zu groß."
+  ],
+  "Shelly Cloud je odbio komandu. Proverite stanje uređaja i kanala.": [
+    "Shelly Cloud rejected the command. Check the device and channel status.",
+    "Shelly Cloud hat den Befehl abgelehnt. Geräte- und Kanalstatus prüfen."
+  ],
+  "Cloud veza je prekinuta pre potvrde komande. Proverite vezu i osvežite stanje.": [
+    "The Cloud connection was interrupted before the command was confirmed. Check the connection and refresh the status.",
+    "Die Cloud-Verbindung wurde vor der Befehlsbestätigung unterbrochen. Verbindung prüfen und Status aktualisieren."
+  ],
+  "Unesite HTTPS server iz Shelly naloga, na primer shelly-12-eu.shelly.cloud.": [
+    "Enter the HTTPS server from your Shelly account, for example shelly-12-eu.shelly.cloud.",
+    "Den HTTPS-Server des Shelly-Kontos eingeben, zum Beispiel shelly-12-eu.shelly.cloud."
+  ],
+  "Unesite Device ID iz Shelly Smart Control aplikacije (6 ili 12 heksadecimalnih znakova).": [
+    "Enter the device ID from Shelly Smart Control (6 or 12 hexadecimal characters).",
+    "Die Geräte-ID aus Shelly Smart Control eingeben (6 oder 12 Hexadezimalzeichen)."
+  ],
+  "Uređaj više nije na listi prijavljenog Shelly Cloud naloga.": [
+    "The device is no longer listed in the signed-in Shelly Cloud account.",
+    "Das Gerät ist im angemeldeten Shelly-Cloud-Konto nicht mehr aufgeführt."
+  ],
+  "Shelly Cloud je vratio neočekivan status uređaja.": [
+    "Shelly Cloud returned an unexpected device status.",
+    "Shelly Cloud hat einen unerwarteten Gerätestatus zurückgegeben."
+  ],
+  "Shelly Cloud nije vratio uređaj sa tim ID-jem. Proverite nalog i Device ID.": [
+    "Shelly Cloud did not return a device with this ID. Check the account and device ID.",
+    "Shelly Cloud hat kein Gerät mit dieser ID zurückgegeben. Konto und Geräte-ID prüfen."
+  ],
+  "Podesite server i autorizacioni ključ u tabu Shelly Cloud.": [
+    "Set the server and authorisation key on the Shelly Cloud tab.",
+    "Server und Autorisierungsschlüssel auf der Registerkarte Shelly Cloud einstellen."
+  ],
+  "Shelly Cloud je odbio ključ. Proverite ključ i server naloga.": [
+    "Shelly Cloud rejected the key. Check your account key and server.",
+    "Shelly Cloud hat den Schlüssel abgelehnt. Kontoschlüssel und Server prüfen."
+  ],
+  "Shelly Cloud je dostigao ograničenje zahteva. Pokušajte ponovo za nekoliko sekundi.": [
+    "Shelly Cloud reached its request limit. Try again in a few seconds.",
+    "Shelly Cloud hat das Anfragelimit erreicht. In einigen Sekunden erneut versuchen."
+  ],
+  "Uređaj je van mreže u Shelly Cloud-u.": [
+    "The device is offline in Shelly Cloud.",
+    "Das Gerät ist in Shelly Cloud offline."
+  ],
+  "Trenutni režim uređaja ne podržava ovu komandu.": [
+    "The current device mode does not support this command.",
+    "Der aktuelle Gerätemodus unterstützt diesen Befehl nicht."
+  ],
+  "Shelly Cloud ne prepoznaje ovaj kanal.": [
+    "Shelly Cloud does not recognise this channel.",
+    "Shelly Cloud erkennt diesen Kanal nicht."
+  ],
+  "Proverite Device ID i Cloud server svog naloga.": [
+    "Check your device ID and Cloud account server.",
+    "Geräte-ID und Cloud-Kontoserver prüfen."
+  ],
+  "Shelly Cloud je vratio HTTP {0}.": [
+    "Shelly Cloud returned HTTP {0}.",
+    "Shelly Cloud hat HTTP {0} zurückgegeben."
+  ],
+  "Vreme za automatski povratak je isteklo. Pokreni novu Cloud prijavu.": [
+    "The automatic callback timed out. Start a new Cloud sign-in.",
+    "Zeitüberschreitung bei der automatischen Rückleitung. Cloud-Anmeldung neu starten."
+  ],
+  "Pokušaj prijave je istekao. Pokrenite novu prijavu e‑poštom.": [
+    "The sign-in attempt expired. Start a new email sign-in.",
+    "Der Anmeldeversuch ist abgelaufen. Anmeldung per E-Mail neu starten."
+  ],
+  "Nalepite celu adresu 127.0.0.1 iz pregledača za ovaj pokušaj prijave.": [
+    "Paste the full 127.0.0.1 URL from the browser for this sign-in attempt.",
+    "Die vollständige 127.0.0.1-Adresse aus dem Browser für diesen Anmeldeversuch einfügen."
+  ],
+  "Adresa ne sadrži potvrdu za ovaj pokušaj prijave. Kopirajte je iz kartice u kojoj ste se upravo prijavili.": [
+    "This URL does not contain confirmation for this attempt. Copy it from the tab where you just signed in.",
+    "Diese Adresse enthält keine Bestätigung für diesen Versuch. Adresse aus dem Tab kopieren, in dem die Anmeldung erfolgt ist."
+  ],
+  "Prijem Cloud potvrde je prekinut.": [
+    "Receiving the Cloud confirmation was interrupted.",
+    "Der Empfang der Cloud-Bestätigung wurde unterbrochen."
+  ],
+  "Ova adresa ne sadrži potvrdu prijave za Shelly Desk.": [
+    "This URL does not contain a Shelly Desk sign-in confirmation.",
+    "Diese Adresse enthält keine Anmeldebestätigung für Shelly Desk."
+  ],
+  "Potvrda Cloud prijave": [
+    "Cloud sign-in confirmation",
+    "Cloud-Anmeldebestätigung"
+  ],
+  "Cloud prijava": [
+    "Cloud sign-in",
+    "Cloud-Anmeldung"
+  ],
+  "Shelly Desk je primio potvrdu. Vratite se u aplikaciju da završite prijavu.": [
+    "Shelly Desk received the confirmation. Return to the app to complete sign-in.",
+    "Shelly Desk hat die Bestätigung erhalten. Zur App zurückkehren, um die Anmeldung abzuschließen."
+  ],
+  "Shelly Desk nije mogao da potvrdi prijavu. Detalji su u aplikaciji.": [
+    "Shelly Desk could not confirm the sign-in. See the app for details.",
+    "Shelly Desk konnte die Anmeldung nicht bestätigen. Details stehen in der App."
+  ],
+  "Shelly nije odobrio prijavu.": [
+    "Shelly did not authorise the sign-in.",
+    "Shelly hat die Anmeldung nicht genehmigt."
+  ],
+  "Kod iz povratne adrese nije u Shelly formatu.": [
+    "The callback code is not in the Shelly format.",
+    "Der Code in der Rückleitungsadresse hat nicht das Shelly-Format."
+  ],
+  "Kod nema adresu Shelly Cloud servera. Pokrenite novu prijavu.": [
+    "The code contains no Shelly Cloud server address. Start a new sign-in.",
+    "Der Code enthält keine Shelly-Cloud-Serveradresse. Anmeldung neu starten."
+  ],
+  "Shelly Cloud prijava je vratila HTTP {0}.": [
+    "Shelly Cloud sign-in returned HTTP {0}.",
+    "Die Shelly-Cloud-Anmeldung hat HTTP {0} zurückgegeben."
+  ],
+  "Shelly nije vratio token za pristup.": [
+    "Shelly did not return an access token.",
+    "Shelly hat kein Zugriffstoken zurückgegeben."
+  ],
+  "Shelly server je vratio nečitljiv pristupni token.": [
+    "The Shelly server returned an unreadable access token.",
+    "Der Shelly-Server hat ein unlesbares Zugriffstoken zurückgegeben."
+  ],
+  "Shelly server je vratio pristup za drugi nalog.": [
+    "The Shelly server granted access to a different account.",
+    "Der Shelly-Server hat Zugriff auf ein anderes Konto gewährt."
+  ],
+  "Shelly server je vratio pristup za drugu adresu.": [
+    "The Shelly server granted access for a different address.",
+    "Der Shelly-Server hat Zugriff für eine andere Adresse gewährt."
+  ],
+  "Pristupni token sa Shelly servera nema važeći rok.": [
+    "The Shelly access token has no valid expiry date.",
+    "Das Shelly-Zugriffstoken hat kein gültiges Ablaufdatum."
+  ],
+  "Prijava je otkazana.": [
+    "Sign-in was cancelled.",
+    "Die Anmeldung wurde abgebrochen."
+  ],
+  "Isteklo je vreme za odgovor. Proverite vezu ili ponovo pokrenite postupak.": [
+    "The response timed out. Check the connection or try again.",
+    "Zeitüberschreitung. Verbindung prüfen oder den Vorgang erneut starten."
+  ],
+  "Windows nije mogao da proveri HTTPS sertifikat uređaja. Koristite adresu sa pouzdanim sertifikatom ili Bluetooth.": [
+    "Windows could not verify the device’s HTTPS certificate. Use an address with a trusted certificate or use Bluetooth.",
+    "Windows konnte das HTTPS-Zertifikat des Geräts nicht prüfen. Eine Adresse mit vertrauenswürdigem Zertifikat oder Bluetooth verwenden."
+  ],
+  "Uređaj je vratio HTTP {0}.": [
+    "The device returned HTTP {0}.",
+    "Das Gerät hat HTTP {0} zurückgegeben."
+  ],
+  "Mrežna veza nije uspostavljena. Proverite adresu i vezu.": [
+    "Could not establish a network connection. Check the address and connection.",
+    "Netzwerkverbindung konnte nicht hergestellt werden. Adresse und Verbindung prüfen."
+  ],
+  "Primljeni podaci nisu u očekivanom formatu.": [
+    "The received data is not in the expected format.",
+    "Die empfangenen Daten haben nicht das erwartete Format."
+  ],
+  "Windows je odbio pristup potrebnom resursu.": [
+    "Windows denied access to the required resource.",
+    "Windows hat den Zugriff auf die benötigte Ressource verweigert."
+  ],
+  "Došlo je do greške pri čitanju ili upisu podataka.": [
+    "An error occurred while reading or writing data.",
+    "Beim Lesen oder Schreiben von Daten ist ein Fehler aufgetreten."
+  ],
+  "Uneta adresa nema ispravan format.": [
+    "The address entered has an invalid format.",
+    "Die eingegebene Adresse hat ein ungültiges Format."
+  ],
+  "Windows nije mogao da izvrši traženu radnju.": [
+    "Windows could not perform the requested action.",
+    "Windows konnte die angeforderte Aktion nicht ausführen."
+  ],
+  "Radnja nije uspela zbog neočekivane greške.": [
+    "The action failed because of an unexpected error.",
+    "Die Aktion ist wegen eines unerwarteten Fehlers fehlgeschlagen."
+  ],
+  "Program za pronalaženje i upravljanje Shelly uređajima.": [
+    "Find and control Shelly devices.",
+    "Shelly-Geräte finden und steuern."
+  ],
+  "Kreirao Bojan Uzelac": [
+    "Created by Bojan Uzelac",
+    "Erstellt von Bojan Uzelac"
+  ],
+  "Zatvori": [
+    "Close",
+    "Schließen"
+  ],
+  "Greška": [
+    "Error",
+    "Fehler"
+  ],
+  "Radnja nije uspela": [
+    "The action failed",
+    "Aktion fehlgeschlagen"
+  ],
+  "U redu": [
+    "OK",
+    "OK"
+  ],
+  "Automatska provera firmvera je uključena.": [
+    "Automatic firmware checks are on.",
+    "Automatische Firmware-Prüfung ist aktiviert."
+  ],
+  "Automatska provera firmvera je isključena.": [
+    "Automatic firmware checks are off.",
+    "Automatische Firmware-Prüfung ist deaktiviert."
+  ],
+  "Nema uređaja spremnih za proveru. Osvežite uređaj ako prvo zahteva prijavu.": [
+    "No devices are ready to check. Refresh a device if it requires sign-in first.",
+    "Keine Geräte für die Prüfung verfügbar. Gerät zuerst aktualisieren, falls eine Anmeldung erforderlich ist."
+  ],
+  "Zakazana provera firmvera za {0} uređaja.": [
+    "Firmware checks queued for {0} devices.",
+    "Firmware-Prüfung für {0} Geräte eingeplant."
+  ],
+  "Novi firmver za {0} · {1}": [
+    "New firmware for {0} · {1}",
+    "Neue Firmware für {0} · {1}"
+  ],
+  "Provera firmvera završena · {0}": [
+    "Firmware check completed · {0}",
+    "Firmware-Prüfung abgeschlossen · {0}"
+  ],
+  "Provera firmvera nije uspela · {0}. {1}": [
+    "Firmware check failed · {0}. {1}",
+    "Firmware-Prüfung fehlgeschlagen · {0}. {1}"
+  ],
+  "U redu za proveru: {0}.": [
+    "Queued for checking: {0}.",
+    "In der Warteschlange: {0}."
+  ],
+  "Nema prijavljenih nadogradnji.": [
+    "No updates reported.",
+    "Keine Updates gemeldet."
+  ],
+  "Uređaji sa dostupnom stabilnom verzijom: {0}.": [
+    "Devices with a stable update available: {0}.",
+    "Geräte mit verfügbarem stabilem Update: {0}."
+  ],
+  "Otvorite Windows podešavanja i izaberite Bluetooth i uređaji.": [
+    "Open Windows Settings and select Bluetooth & devices.",
+    "Windows-Einstellungen öffnen und Bluetooth und Geräte auswählen."
+  ],
+  "Za podešavanja rasvete izaberite lokalnu vezu uređaja.": [
+    "Select the local device connection to change lighting settings.",
+    "Zum Ändern der Beleuchtungseinstellungen die lokale Geräteverbindung auswählen."
+  ],
+  "Za ovaj izlaz dostupne su prikazane kontrole rasvete.": [
+    "These lighting controls are available for this output.",
+    "Diese Beleuchtungssteuerungen sind für den Ausgang verfügbar."
+  ],
+  "Čitam podešavanja rasvete…": [
+    "Reading lighting settings…",
+    "Beleuchtungseinstellungen werden gelesen…"
+  ],
+  "Trajanje prelaza (ms)": [
+    "Transition duration (ms)",
+    "Übergangsdauer (ms)"
+  ],
+  "Trajanje prelaza (s)": [
+    "Transition duration (s)",
+    "Übergangsdauer (s)"
+  ],
+  "Minimalna jačina (%)": [
+    "Minimum brightness (%)",
+    "Minimale Helligkeit (%)"
+  ],
+  "Minimalna jačina pri uključivanju (%)": [
+    "Minimum brightness at switch-on (%)",
+    "Minimale Helligkeit beim Einschalten (%)"
+  ],
+  "Brzina zatamnjenja držanjem tastera (1–5)": [
+    "Dimming speed when holding the button (1–5)",
+    "Dimmgeschwindigkeit beim Halten der Taste (1–5)"
+  ],
+  "Zatamnjenje": [
+    "Dimming",
+    "Dimmen"
+  ],
+  "Uključi noćni režim": [
+    "Enable night mode",
+    "Nachtmodus aktivieren"
+  ],
+  "Noćna jačina (%)": [
+    "Night brightness (%)",
+    "Helligkeit im Nachtmodus (%)"
+  ],
+  "Noćni režim": [
+    "Night mode",
+    "Nachtmodus"
+  ],
+  "Uređaj nije prijavio dodatna podešavanja za ovaj izlaz.": [
+    "The device reported no additional settings for this output.",
+    "Das Gerät hat keine weiteren Einstellungen für diesen Ausgang gemeldet."
+  ],
+  "Podešavanja se čuvaju na uređaju.": [
+    "Settings are saved on the device.",
+    "Die Einstellungen werden auf dem Gerät gespeichert."
+  ],
+  "Sačuvaj": [
+    "Save",
+    "Speichern"
+  ],
+  "Sačuvaj · {0}": [
+    "Save · {0}",
+    "Speichern · {0}"
+  ],
+  "Čuvam podešavanja rasvete…": [
+    "Saving lighting settings…",
+    "Beleuchtungseinstellungen werden gespeichert…"
+  ],
+  "Nema izmena za čuvanje.": [
+    "There are no changes to save.",
+    "Es gibt keine Änderungen zu speichern."
+  ],
+  "Podešavanja sačuvana · {0}": [
+    "Settings saved · {0}",
+    "Einstellungen gespeichert · {0}"
+  ],
+  " · potrebno je ponovno pokretanje uređaja": [
+    " · the device needs to restart",
+    " · Geräteneustart erforderlich"
+  ],
+  "Unesite broj za „{0}”.": [
+    "Enter a number for “{0}”.",
+    "Eine Zahl für „{0}“ eingeben."
+  ],
+  "Vrednost za „{0}” mora biti {1} u opsegu ": [
+    "The value for “{0}” must be a {1} in the range ",
+    "Der Wert für „{0}“ muss eine {1} in folgendem Bereich sein: "
+  ],
+  "ceo broj": [
+    "whole number",
+    "Ganzzahl"
+  ],
+  "broj": [
+    "number",
+    "Zahl"
+  ],
+  "od {0:g} naviše.": [
+    "from {0:g} upwards.",
+    "ab {0:g}."
+  ],
+  "Unesite vreme u formatu HH:mm, na primer 00:08 ili 22:30.": [
+    "Enter the time in HH:mm format, for example 00:08 or 22:30.",
+    "Uhrzeit im Format HH:mm eingeben, zum Beispiel 00:08 oder 22:30."
+  ],
+  "Učitaj podešavanja i rasporede sa izabranog releja.": [
+    "Load settings and schedules from the selected relay.",
+    "Einstellungen und Zeitpläne des ausgewählten Relais laden."
+  ],
+  "Čekam stanje uređaja ili uređaj nema relejni izlaz.": [
+    "Waiting for the device status, or the device has no relay output.",
+    "Der Gerätestatus steht noch aus oder das Gerät hat keinen Relaisausgang."
+  ],
+  "Uređaj u trenutnom režimu nema relejni izlaz.": [
+    "The device has no relay output in its current mode.",
+    "Das Gerät hat im aktuellen Modus keinen Relaisausgang."
+  ],
+  "Čitam tajmere i podešavanja releja…": [
+    "Reading relay timers and settings…",
+    "Relais-Timer und Einstellungen werden gelesen…"
+  ],
+  "Podešavanja se čuvaju na uređaju preko lokalne mreže.": [
+    "Settings are saved on the device over the local network.",
+    "Die Einstellungen werden über das lokale Netzwerk auf dem Gerät gespeichert."
+  ],
+  "Ovaj relej ne prijavljuje podršku za rasporede.": [
+    "This relay does not report schedule support.",
+    "Dieses Relais meldet keine Unterstützung für Zeitpläne."
+  ],
+  "Podešavanja releja učitana · {0}": [
+    "Relay settings loaded · {0}",
+    "Relais-Einstellungen geladen · {0}"
+  ],
+  "Isključen": [
+    "Off",
+    "Aus"
+  ],
+  "Uključen": [
+    "On",
+    "Ein"
+  ],
+  "Vrati prethodno stanje": [
+    "Restore previous state",
+    "Vorherigen Zustand wiederherstellen"
+  ],
+  "Prati fizički ulaz 1": [
+    "Follow physical input 1",
+    "Physischem Eingang 1 folgen"
+  ],
+  "Prati fizički ulaz 2": [
+    "Follow physical input 2",
+    "Physischem Eingang 2 folgen"
+  ],
+  "Prati fizički ulaz": [
+    "Follow physical input",
+    "Physischem Eingang folgen"
+  ],
+  "Izaberi stanje releja posle povratka struje.": [
+    "Select the state of the relay after power is restored.",
+    "Relaiszustand nach Rückkehr der Stromversorgung auswählen."
+  ],
+  "Unesi odlaganje između 1 i 600 sekundi.": [
+    "Enter a delay between 1 and 600 seconds.",
+    "Verzögerung zwischen 1 und 600 Sekunden eingeben."
+  ],
+  "Čuvam stanje posle povratka struje…": [
+    "Saving the state after power is restored…",
+    "Zustand nach Rückkehr der Stromversorgung wird gespeichert…"
+  ],
+  "Stanje releja posle povratka struje sačuvano je na uređaju.": [
+    "The power restoration state was saved on the device.",
+    "Der Zustand nach Rückkehr der Stromversorgung wurde auf dem Gerät gespeichert."
+  ],
+  "Unesi trajanje u sekundama. Uključen automatski tajmer mora imati trajanje veće od nule.": [
+    "Enter the duration in seconds. An enabled automatic timer must have a duration greater than zero.",
+    "Dauer in Sekunden eingeben. Ein aktiver automatischer Timer muss länger als null Sekunden laufen."
+  ],
+  "Čuvam automatske tajmere…": [
+    "Saving automatic timers…",
+    "Automatische Timer werden gespeichert…"
+  ],
+  "Automatski tajmeri sačuvani su na uređaju.": [
+    "Automatic timers were saved on the device.",
+    "Automatische Timer wurden auf dem Gerät gespeichert."
+  ],
+  "Proveravam aktivni tajmer…": [
+    "Checking the active timer…",
+    "Aktiver Timer wird geprüft…"
+  ],
+  "Tajmer osvežen · {0}": [
+    "Timer refreshed · {0}",
+    "Timer aktualisiert · {0}"
+  ],
+  "Unesi trajanje jednokratnog tajmera veće od nule.": [
+    "Enter a one-shot timer duration greater than zero.",
+    "Eine Einmaltimer-Dauer größer als null eingeben."
+  ],
+  "uključiti": [
+    "turn on",
+    "eingeschaltet"
+  ],
+  "isključiti": [
+    "turn off",
+    "ausgeschaltet"
+  ],
+  "Pokretanje tajmera": [
+    "Starting a timer",
+    "Timer starten"
+  ],
+  "Relej će se odmah {0} i ponovo promeniti stanje posle {1} s. Pokrenuti tajmer?": [
+    "The relay will {0} now and change state again after {1} s. Start the timer?",
+    "Das Relais wird sofort {0} und wechselt nach {1} s erneut den Zustand. Timer starten?"
+  ],
+  "Pokrećem jednokratni tajmer…": [
+    "Starting the one-shot timer…",
+    "Einmaltimer wird gestartet…"
+  ],
+  "Jednokratni tajmer je pokrenut.": [
+    "One-shot timer started.",
+    "Einmaltimer gestartet."
+  ],
+  "Komanda je poslata. Uređaj trenutno ne prijavljuje aktivan tajmer.": [
+    "Command sent. The device does not currently report an active timer.",
+    "Befehl gesendet. Das Gerät meldet derzeit keinen aktiven Timer."
+  ],
+  "Otkazujem aktivni tajmer…": [
+    "Cancelling the active timer…",
+    "Aktiver Timer wird abgebrochen…"
+  ],
+  "Uređaj i dalje prijavljuje aktivan tajmer. Proveri automatsko uključivanje i isključivanje.": [
+    "The device still reports an active timer. Check automatic switch-on and switch-off.",
+    "Das Gerät meldet weiterhin einen aktiven Timer. Automatisches Ein- und Ausschalten prüfen."
+  ],
+  "Uređaj više ne prijavljuje aktivan tajmer.": [
+    "The device no longer reports an active timer.",
+    "Das Gerät meldet keinen aktiven Timer mehr."
+  ],
+  "Odbrojavanje je isteklo. Osveži tajmer za trenutno stanje releja.": [
+    "The countdown ended. Refresh the timer to see the current relay state.",
+    "Der Countdown ist abgelaufen. Timer aktualisieren, um den aktuellen Relaiszustand zu sehen."
+  ],
+  "Relej je {0} · nema aktivnog tajmera": [
+    "Relay is {0} · no active timer",
+    "Relais ist {0} · kein aktiver Timer"
+  ],
+  "uključen": [
+    "on",
+    "eingeschaltet"
+  ],
+  "isključen": [
+    "off",
+    "ausgeschaltet"
+  ],
+  "Uređaj ne prijavljuje aktivan tajmer.": [
+    "The device does not report an active timer.",
+    "Das Gerät meldet keinen aktiven Timer."
+  ],
+  "Automatsko uključivanje": [
+    "Automatic switch-on",
+    "Automatisches Einschalten"
+  ],
+  "Automatsko isključivanje": [
+    "Automatic switch-off",
+    "Automatisches Ausschalten"
+  ],
+  "Odlaganje posle povratka struje": [
+    "Delay after power is restored",
+    "Verzögerung nach Rückkehr der Stromversorgung"
+  ],
+  "Aktivan tajmer": [
+    "Active timer",
+    "Aktiver Timer"
+  ],
+  "Uključi ili isključi sve rasporede za izabrani relej. Termini koriste lokalno vreme uređaja.": [
+    "Enable or disable all schedules for the selected relay. Schedules use the device’s local time.",
+    "Alle Zeitpläne für das ausgewählte Relais aktivieren oder deaktivieren. Die Termine verwenden die Ortszeit des Geräts."
+  ],
+  "Rasporedi koriste vremensku zonu podešenu na uređaju.": [
+    "Schedules use the time zone configured on the device.",
+    "Zeitpläne verwenden die am Gerät eingestellte Zeitzone."
+  ],
+  "Izmena rasporeda #{0}": [
+    "Edit schedule #{0}",
+    "Zeitplan Nr. {0} bearbeiten"
+  ],
+  "Isključi rasporede releja": [
+    "Disable relay schedules",
+    "Relais-Zeitpläne deaktivieren"
+  ],
+  "Uključi rasporede releja": [
+    "Enable relay schedules",
+    "Relais-Zeitpläne aktivieren"
+  ],
+  "Isključi izabrani": [
+    "Disable selected",
+    "Auswahl deaktivieren"
+  ],
+  "Uključi izabrani": [
+    "Enable selected",
+    "Auswahl aktivieren"
+  ],
+  "Uključi": [
+    "Turn on",
+    "Einschalten"
+  ],
+  "Isključi": [
+    "Turn off",
+    "Ausschalten"
+  ],
+  "Promeni stanje": [
+    "Toggle",
+    "Umschalten"
+  ],
+  "Shelly prikaz u 12 h · {0}": [
+    "Shelly 12-hour display · {0}",
+    "Shelly-Anzeige im 12-Stunden-Format · {0}"
+  ],
+  "00:00 je ponoć · 12:00 je podne": [
+    "00:00 is midnight · 12:00 is noon",
+    "00:00 ist Mitternacht · 12:00 ist Mittag"
+  ],
+  "Unesi cron izraz za raspored.": [
+    "Enter a cron expression for the schedule.",
+    "Einen Cron-Ausdruck für den Zeitplan eingeben."
+  ],
+  "Unesi vreme od 00:00 do 23:59. Za osam minuta posle ponoći unesi 00:08.": [
+    "Enter a time between 00:00 and 23:59. For eight minutes past midnight, enter 00:08.",
+    "Eine Uhrzeit zwischen 00:00 und 23:59 eingeben. Acht Minuten nach Mitternacht entsprechen 00:08."
+  ],
+  "Izaberi bar jedan dan u nedelji.": [
+    "Select at least one day of the week.",
+    "Mindestens einen Wochentag auswählen."
+  ],
+  "Unesi trajanje radnje veće od nule ili ostavi polje prazno.": [
+    "Enter a duration greater than zero or leave the field blank.",
+    "Eine Dauer größer als null eingeben oder das Feld leer lassen."
+  ],
+  "Čuvam raspored na uređaju…": [
+    "Saving the schedule to the device…",
+    "Zeitplan wird auf dem Gerät gespeichert…"
+  ],
+  "Sačuvano na uređaju · {0}": [
+    "Saved on device · {0}",
+    "Auf dem Gerät gespeichert · {0}"
+  ],
+  "Raspored je sačuvan · {0}": [
+    "Schedule saved · {0}",
+    "Zeitplan gespeichert · {0}"
+  ],
+  "Raspored je sačuvan. Učitaj listu za potvrdu termina.": [
+    "The schedule was saved. Reload the list to confirm the time.",
+    "Der Zeitplan wurde gespeichert. Liste neu laden, um die Uhrzeit zu bestätigen."
+  ],
+  "Menjam aktivnost rasporeda…": [
+    "Changing schedule status…",
+    "Status des Zeitplans wird geändert…"
+  ],
+  "Raspored je uključen na uređaju.": [
+    "The schedule is enabled on the device.",
+    "Der Zeitplan ist auf dem Gerät aktiviert."
+  ],
+  "Raspored je isključen na uređaju.": [
+    "The schedule is disabled on the device.",
+    "Der Zeitplan ist auf dem Gerät deaktiviert."
+  ],
+  "Brisanje rasporeda": [
+    "Delete schedule",
+    "Zeitplan löschen"
+  ],
+  "Obrisati raspored #{0} sa uređaja?": [
+    "Delete schedule #{0} from the device?",
+    "Zeitplan Nr. {0} vom Gerät löschen?"
+  ],
+  "Obriši": [
+    "Delete",
+    "Löschen"
+  ],
+  "za izabrani relej": [
+    "for the selected relay",
+    "für das ausgewählte Relais"
+  ],
+  "sa ovog uređaja, uključujući rasporede za druge izlaze i radnje": [
+    "from this device, including schedules for other outputs and actions",
+    "von diesem Gerät, einschließlich der Zeitpläne für andere Ausgänge und Aktionen"
+  ],
+  "Brisanje svih rasporeda": [
+    "Delete all schedules",
+    "Alle Zeitpläne löschen"
+  ],
+  "Obrisati sve rasporede {0}?": [
+    "Delete all schedules {0}?",
+    "Alle Zeitpläne {0} löschen?"
+  ],
+  "Brišem raspored…": [
+    "Deleting schedule…",
+    "Zeitplan wird gelöscht…"
+  ],
+  "Svi rasporedi u izabranom opsegu su obrisani.": [
+    "All schedules in the selected scope were deleted.",
+    "Alle Zeitpläne im ausgewählten Bereich wurden gelöscht."
+  ],
+  "Raspored je obrisan.": [
+    "Schedule deleted.",
+    "Zeitplan gelöscht."
+  ],
+  "Proveravam termin na uređaju…": [
+    "Checking the next occurrence on the device…",
+    "Nächster Termin wird auf dem Gerät geprüft…"
+  ],
+  "Sledeći termin · {0:dd.MM.yyyy. HH:mm:ss zzz} (vreme računara)": [
+    "Next occurrence · {0:dd/MM/yyyy HH:mm:ss zzz} (computer time)",
+    "Nächster Termin · {0:dd.MM.yyyy HH:mm:ss zzz} (Computerzeit)"
+  ],
+  "Uređaj nije vratio sledeći termin.": [
+    "The device did not return a next occurrence.",
+    "Das Gerät hat keinen nächsten Termin zurückgegeben."
+  ],
+  "Provera termina je završena.": [
+    "Schedule check completed.",
+    "Terminprüfung abgeschlossen."
+  ],
+  "Otvori": [
+    "Open",
+    "Öffnen"
+  ],
+  "Zaustavi": [
+    "Stop",
+    "Stopp"
+  ],
+  "Nema zapamćenih scena.": [
+    "There are no saved scenes.",
+    "Es sind keine Szenen gespeichert."
+  ],
+  "Uredi": [
+    "Edit",
+    "Bearbeiten"
+  ],
+  "Broj komandi: {0}": [
+    "Commands: {0}",
+    "Befehle: {0}"
+  ],
+  "Scena „{0}“ je sačuvana.": [
+    "Scene “{0}” was saved.",
+    "Szene „{0}“ wurde gespeichert."
+  ],
+  "Unesite naziv scene.": [
+    "Enter a scene name.",
+    "Einen Szenennamen eingeben."
+  ],
+  "Scena sa ovim nazivom već postoji.": [
+    "A scene with this name already exists.",
+    "Eine Szene mit diesem Namen existiert bereits."
+  ],
+  "Brisanje scene": [
+    "Delete scene",
+    "Szene löschen"
+  ],
+  "Obrisati scenu „{0}“?": [
+    "Delete scene “{0}”?",
+    "Szene „{0}“ löschen?"
+  ],
+  "Scena „{0}“ je obrisana.": [
+    "Scene “{0}” was deleted.",
+    "Szene „{0}“ wurde gelöscht."
+  ],
+  "Izaberite kanal i komandu koje želite da dodate.": [
+    "Select a channel and a command to add.",
+    "Kanal und Befehl zum Hinzufügen auswählen."
+  ],
+  "Unesite procenat između 0 i 100.": [
+    "Enter a percentage between 0 and 100.",
+    "Einen Prozentwert zwischen 0 und 100 eingeben."
+  ],
+  "Unesite procenat između 1 i 100.": [
+    "Enter a percentage between 1 and 100.",
+    "Einen Prozentwert zwischen 1 und 100 eingeben."
+  ],
+  "Roletna": [
+    "Cover",
+    "Rollladen"
+  ],
+  "Relej": [
+    "Relay",
+    "Relais"
+  ],
+  " · uređaj je uklonjen": [
+    " · device was removed",
+    " · Gerät wurde entfernt"
+  ],
+  "Postavi položaj": [
+    "Set position",
+    "Position einstellen"
+  ],
+  "Postavi jačinu svetla": [
+    "Set brightness",
+    "Helligkeit einstellen"
+  ],
+  "Proveravam uređaje za scenu „{0}“…": [
+    "Checking devices for scene “{0}”…",
+    "Geräte für Szene „{0}“ werden geprüft…"
+  ],
+  "Uređaj „{0}“ nedostaje. Vratite ga u listu ili izmenite scenu.": [
+    "Device “{0}” is missing. Restore it to the list or edit the scene.",
+    "Gerät „{0}“ fehlt. Gerät wieder zur Liste hinzufügen oder Szene bearbeiten."
+  ],
+  "Uređaj „{0}“ nije dostupan.": [
+    "Device “{0}” is unavailable.",
+    "Gerät „{0}“ ist nicht erreichbar."
+  ],
+  "Kanal na uređaju „{0}“ više nije dostupan.": [
+    "The channel on device “{0}” is no longer available.",
+    "Der Kanal am Gerät „{0}“ ist nicht mehr verfügbar."
+  ],
+  "Jedna od sačuvanih komandi nije podržana na izabranom kanalu.": [
+    "The selected channel does not support one of the saved commands.",
+    "Der ausgewählte Kanal unterstützt einen der gespeicherten Befehle nicht."
+  ],
+  "Scena „{0}“ je prekinuta. Potvrđeno komandi: {1}/{2}. {3}": [
+    "Scene “{0}” was interrupted. Commands confirmed: {1}/{2}. {3}",
+    "Szene „{0}“ wurde unterbrochen. Bestätigte Befehle: {1}/{2}. {3}"
+  ],
+  "Scena „{0}“ je izvršena · potvrđeno {1}/{2} komandi.": [
+    "Scene “{0}” ran · {1}/{2} commands confirmed.",
+    "Szene „{0}“ wurde ausgeführt · {1}/{2} Befehle bestätigt."
+  ],
+  "Wi‑Fi IP adresa {0}": [
+    "Wi‑Fi IP address {0}",
+    "WLAN-IP-Adresse {0}"
+  ],
+  "Povezan · {0} · IP adresa {1}": [
+    "Connected · {0} · IP address {1}",
+    "Verbunden · {0} · IP-Adresse {1}"
+  ],
+  "Povezan · {0} · IP adresa još nije dodeljena": [
+    "Connected · {0} · IP address not assigned yet",
+    "Verbunden · {0} · IP-Adresse noch nicht zugewiesen"
+  ],
+  "Trenutna Wi‑Fi veza još nije očitana.": [
+    "The current Wi‑Fi connection has not been read yet.",
+    "Die aktuelle WLAN-Verbindung wurde noch nicht abgefragt."
+  ],
+  "Uređaj ne prijavljuje aktivnu Wi‑Fi vezu.": [
+    "The device reports no active Wi‑Fi connection.",
+    "Das Gerät meldet keine aktive WLAN-Verbindung."
+  ],
+  "Shelly pretražuje Wi‑Fi mreže u svom dometu…": [
+    "Shelly is scanning for Wi‑Fi networks in range…",
+    "Shelly sucht nach WLAN-Netzwerken in Reichweite…"
+  ],
+  "Nema pronađenih mreža. Možeš uneti SSID ručno.": [
+    "No networks found. Enter the SSID manually.",
+    "Keine Netzwerke gefunden. SSID manuell eingeben."
+  ],
+  "Uređaj nije pronašao mreže. SSID možete uneti ručno.": [
+    "The device found no networks. You can enter the SSID manually.",
+    "Das Gerät hat keine Netzwerke gefunden. Die SSID kann manuell eingegeben werden."
+  ],
+  "Pronađeno mreža: {0}. Izaberite mrežu ili unesite SSID ručno.": [
+    "Networks found: {0}. Select a network or enter the SSID manually.",
+    "Gefundene Netzwerke: {0}. Netzwerk auswählen oder SSID manuell eingeben."
+  ],
+  "Wi‑Fi pretraga je istekla.": [
+    "The Wi‑Fi scan timed out.",
+    "Zeitüberschreitung bei der WLAN-Suche."
+  ],
+  "Čuvam ime na Shelly uređaju…": [
+    "Saving the name on the Shelly device…",
+    "Name wird auf dem Shelly-Gerät gespeichert…"
+  ],
+  "Unesite ime od 1 do 64 UTF‑8 bajta.": [
+    "Enter a name between 1 and 64 UTF‑8 bytes.",
+    "Einen Namen mit 1 bis 64 UTF‑8-Bytes eingeben."
+  ],
+  "Uređaj je potvrdio ime „{0}“.": [
+    "The device confirmed the name “{0}”.",
+    "Das Gerät hat den Namen „{0}“ bestätigt."
+  ],
+  "Promena Wi‑Fi mreže": [
+    "Change Wi‑Fi network",
+    "WLAN wechseln"
+  ],
+  "Prebaciti „{0}“ sa mreže „{1}“ na „{2}“? Uređaj može dobiti novu IP adresu.": [
+    "Move “{0}” from “{1}” to “{2}”? The device may receive a new IP address.",
+    "„{0}“ von „{1}“ auf „{2}“ umstellen? Das Gerät kann eine neue IP-Adresse erhalten."
+  ],
+  "Poveži": [
+    "Connect",
+    "Verbinden"
+  ],
+  "Šaljem Wi‑Fi podešavanja uređaju…": [
+    "Sending Wi‑Fi settings to the device…",
+    "WLAN-Einstellungen werden an das Gerät gesendet…"
+  ],
+  "Shelly je odbio Wi‑Fi podešavanja. Proverite naziv mreže i lozinku.": [
+    "Shelly rejected the Wi‑Fi settings. Check the network name and password.",
+    "Shelly hat die WLAN-Einstellungen abgelehnt. Netzwerkname und Passwort prüfen."
+  ],
+  "Čekam da se uređaj poveže sa mrežom „{0}“…": [
+    "Waiting for the device to connect to “{0}”…",
+    "Warte auf die Verbindung des Geräts mit „{0}“…"
+  ],
+  "Wi‑Fi veza nije potvrđena. Uređaj se ne javlja na staroj adresi niti je pronađen na ovoj mreži.": [
+    "The Wi‑Fi connection could not be confirmed. The device did not respond at its old address and was not found on this network.",
+    "Die WLAN-Verbindung konnte nicht bestätigt werden. Das Gerät antwortet weder unter der alten Adresse noch wurde es in diesem Netzwerk gefunden."
+  ],
+  "Uređaj još nije prijavio uspešnu vezu sa mrežom „{0}“. Proverite domet, lozinku i podešavanja rutera.": [
+    "The device has not reported a successful connection to “{0}”. Check the range, password and router settings.",
+    "Das Gerät hat keine erfolgreiche Verbindung mit „{0}“ gemeldet. Reichweite, Passwort und Router-Einstellungen prüfen."
+  ],
+  " Adresa nije mogla da se potvrdi za ovaj Shelly sa računara.": [
+    " This computer could not verify the address for this Shelly device.",
+    " Dieser Computer konnte die Adresse für dieses Shelly-Gerät nicht bestätigen."
+  ],
+  " Uređaj je dodat u „Lokalna mreža“, ali trenutno nije dostupan sa računara.": [
+    " The device was added to “Local network” but is currently unreachable from this computer.",
+    " Das Gerät wurde zu „Lokales Netzwerk“ hinzugefügt, ist von diesem Computer aus aber derzeit nicht erreichbar."
+  ],
+  "Uspešno povezivanje sa mrežom „{0}“ · IP {1}.{2}": [
+    "Connected to “{0}” · IP {1}.{2}",
+    "Mit „{0}“ verbunden · IP {1}.{2}"
+  ],
+  "Dostupan": [
+    "Available",
+    "Erreichbar"
+  ],
+  "Van mreže": [
+    "Offline",
+    "Offline"
+  ],
+  "Stanje nepoznato": [
+    "Status unknown",
+    "Status unbekannt"
+  ],
+  "Učitano zapamćenih veza: {0}.": [
+    "Saved connections loaded: {0}.",
+    "Gespeicherte Verbindungen geladen: {0}."
+  ],
+  "Deo zapamćenih podešavanja nije mogao da se učita. Proverite Cloud vezu ili ponovo dodajte uređaje.": [
+    "Some saved settings could not be loaded. Check the Cloud connection or add the devices again.",
+    "Einige gespeicherte Einstellungen konnten nicht geladen werden. Cloud-Verbindung prüfen oder Geräte erneut hinzufügen."
+  ],
+  "Windows nije mogao da sačuva podešavanja aplikacije.": [
+    "Windows could not save the application settings.",
+    "Windows konnte die Programmeinstellungen nicht speichern."
+  ],
+  "Uređaj je dodat u omiljene.": [
+    "Device added to favourites.",
+    "Gerät zu Favoriten hinzugefügt."
+  ],
+  "Uređaj je uklonjen iz omiljenih.": [
+    "Device removed from favourites.",
+    "Gerät aus Favoriten entfernt."
+  ],
+  "Uklanjanje uređaja": [
+    "Remove device",
+    "Gerät entfernen"
+  ],
+  "Ukloniti „{0}“ iz zapamćenih uređaja?": [
+    "Remove “{0}” from saved devices?",
+    "„{0}“ aus den gespeicherten Geräten entfernen?"
+  ],
+  "Uređaj je uklonjen iz liste.": [
+    "The device was removed from the list.",
+    "Das Gerät wurde aus der Liste entfernt."
+  ],
+  "Obnovi Cloud prijavu u aplikaciji.": [
+    "Renew your Cloud sign-in in this app.",
+    "Cloud-Anmeldung in dieser App erneuern."
+  ],
+  "Udaljeni pristup iz ove aplikacije je dostupan.": [
+    "Remote access is available from this app.",
+    "Fernzugriff ist in dieser App verfügbar."
+  ],
+  "Za udaljeni pristup obnovi Cloud prijavu u aplikaciji.": [
+    "Renew your Cloud sign-in in this app to use remote access.",
+    "Für den Fernzugriff die Cloud-Anmeldung in dieser App erneuern."
+  ],
+  "Ovaj uređaj je uklonjen iz Cloud prikaza. U tabu Cloud možeš izabrati „Prikaži uklonjene“.": [
+    "This device was removed from the Cloud view. Select “Show removed devices” on the Cloud tab.",
+    "Dieses Gerät wurde aus der Cloud-Ansicht entfernt. Auf der Registerkarte Cloud „Entfernte Geräte anzeigen“ auswählen."
+  ],
+  "Za udaljeni pristup proveri da li je uređaj na Cloud listi naloga.": [
+    "For remote access, check whether the device is listed in your Cloud account.",
+    "Für den Fernzugriff prüfen, ob das Gerät im Cloud-Konto aufgeführt ist."
+  ],
+  "Za udaljeni pristup poveži Cloud nalog sa ovom aplikacijom. Lokalno upravljanje je već dostupno.": [
+    "Connect your Cloud account to this app for remote access. Local control is available.",
+    "Für den Fernzugriff das Cloud-Konto mit dieser App verbinden. Lokale Steuerung ist verfügbar."
+  ],
+  "Upravljaj preko Cloud-a": [
+    "Control via Cloud",
+    "Über Cloud steuern"
+  ],
+  "Obnovi Cloud prijavu": [
+    "Renew Cloud sign-in",
+    "Cloud-Anmeldung erneuern"
+  ],
+  "Poveži Cloud nalog": [
+    "Connect Cloud account",
+    "Cloud-Konto verbinden"
+  ],
+  "Čuvam Shelly Cloud vezu…": [
+    "Saving the Shelly Cloud connection…",
+    "Shelly-Cloud-Verbindung wird gespeichert…"
+  ],
+  "Cloud nalog je već podešen.": [
+    "The Cloud account is already set up.",
+    "Das Cloud-Konto ist bereits eingerichtet."
+  ],
+  "Unesite autorizacioni ključ sa Shelly Cloud naloga.": [
+    "Enter the authorisation key from your Shelly Cloud account.",
+    "Autorisierungsschlüssel des Shelly-Cloud-Kontos eingeben."
+  ],
+  "Cloud podešavanja su sačuvana. Proverite vezu preko uređaja sa naloga.": [
+    "Cloud settings saved. Verify the connection using a device from your account.",
+    "Cloud-Einstellungen gespeichert. Verbindung mit einem Gerät des Kontos prüfen."
+  ],
+  "Odvezujem Cloud nalog…": [
+    "Disconnecting the Cloud account…",
+    "Verbindung zum Cloud-Konto wird getrennt…"
+  ],
+  "Cloud nalog je odvezan.": [
+    "The Cloud account was disconnected.",
+    "Verbindung zum Cloud-Konto getrennt."
+  ],
+  "Proveravam uređaj preko Shelly Cloud-a…": [
+    "Checking the device through Shelly Cloud…",
+    "Gerät wird über Shelly Cloud geprüft…"
+  ],
+  "Cloud uređaj je dodat · {0}": [
+    "Cloud device added · {0}",
+    "Cloud-Gerät hinzugefügt · {0}"
+  ],
+  "Potrebna je nova prijava.": [
+    "Sign-in required again.",
+    "Erneute Anmeldung erforderlich."
+  ],
+  "Nalog je povezan. Cloud lista je prazna.": [
+    "Account connected. The Cloud list is empty.",
+    "Konto verbunden. Die Cloud-Liste ist leer."
+  ],
+  "Nalog povezan · {0} u listi Cloud uređaja": [
+    "Account connected · {0} in the Cloud device list",
+    "Konto verbunden · {0} in der Cloud-Geräteliste"
+  ],
+  "Prijava je sačuvana. Veza sa nalogom čeka proveru.": [
+    "Sign-in saved. The account connection awaits verification.",
+    "Anmeldung gespeichert. Die Kontoverbindung wird noch geprüft."
+  ],
+  "Udaljeni pristup preko ključa je potvrđen.": [
+    "Remote access with the key was confirmed.",
+    "Fernzugriff per Schlüssel bestätigt."
+  ],
+  "Podešen je pristup autorizacionim ključem.": [
+    "Access with an authorisation key is configured.",
+    "Zugriff per Autorisierungsschlüssel ist eingerichtet."
+  ],
+  "Nalog još nije povezan sa ovom aplikacijom.": [
+    "No account has been connected to this app yet.",
+    "Mit dieser App wurde noch kein Konto verbunden."
+  ],
+  "Opcija „Prikaži uklonjene“ vraća uređaje koje si ranije uklonio iz Cloud prikaza aplikacije.": [
+    "“Show removed devices” restores devices previously removed from the app’s Cloud view.",
+    "„Entfernte Geräte anzeigen“ stellt Geräte wieder her, die zuvor aus der Cloud-Ansicht dieser App entfernt wurden."
+  ],
+  "Stavke sa oznakom Cloud služe za upravljanje van lokalne mreže.": [
+    "Entries labelled Cloud can be controlled from outside the local network.",
+    "Einträge mit der Kennzeichnung Cloud können außerhalb des lokalen Netzwerks gesteuert werden."
+  ],
+  "Uređaje možeš ručno dodati pomoću Device ID-a ili preći na prijavu e‑poštom.": [
+    "Add a device manually by device ID or switch to email sign-in.",
+    "Gerät manuell per Geräte-ID hinzufügen oder zur Anmeldung per E-Mail wechseln."
+  ],
+  "Prijavi se na Shelly stranicu u pregledaču za upravljanje uređajima van lokalne mreže.": [
+    "Sign in on the Shelly page in your browser to control devices outside the local network.",
+    "Auf der Shelly-Seite im Browser anmelden, um Geräte außerhalb des lokalen Netzwerks zu steuern."
+  ],
+  "Prijavi se ponovo": [
+    "Sign in again",
+    "Erneut anmelden"
+  ],
+  "Pređi na prijavu e‑poštom": [
+    "Switch to email sign-in",
+    "Zur Anmeldung per E-Mail wechseln"
+  ],
+  "Dovrši prijavu u pregledaču. Shelly Desk automatski preuzima potvrdu.": [
+    "Complete sign-in in the browser. Shelly Desk receives the confirmation automatically.",
+    "Anmeldung im Browser abschließen. Shelly Desk empfängt die Bestätigung automatisch."
+  ],
+  "Windows nije otvorio podrazumevani pregledač. Pokušaj ponovo dugmetom „Otvori pregledač“.": [
+    "Windows could not open the default browser. Try “Open browser” again.",
+    "Windows konnte den Standardbrowser nicht öffnen. Erneut auf „Browser öffnen“ klicken."
+  ],
+  "Proveravam povratnu adresu i učitavam Cloud uređaje…": [
+    "Checking the callback URL and loading Cloud devices…",
+    "Rückleitungsadresse wird geprüft und Cloud-Geräte werden geladen…"
+  ],
+  "Učitavam uređaje sa prijavljenog Shelly Cloud naloga…": [
+    "Loading devices from the signed-in Shelly Cloud account…",
+    "Geräte des angemeldeten Shelly-Cloud-Kontos werden geladen…"
+  ],
+  "Učitavam uređaje sa Shelly Cloud naloga…": [
+    "Loading devices from Shelly Cloud…",
+    "Geräte werden aus Shelly Cloud geladen…"
+  ],
+  "Cloud lista je učitana · {0} uređaja.": [
+    "Cloud list loaded · {0} devices.",
+    "Cloud-Liste geladen · {0} Geräte."
+  ],
+  "Izabrani uređaj se automatski osvežava na 20 sekundi.": [
+    "The selected device is refreshed automatically every 20 seconds.",
+    "Das ausgewählte Gerät wird alle 20 Sekunden automatisch aktualisiert."
+  ],
+  "Automatsko osvežavanje je isključeno.": [
+    "Automatic refresh is off.",
+    "Automatische Aktualisierung ist deaktiviert."
+  ],
+  "Osvežavam stanje izabranog uređaja…": [
+    "Refreshing the selected device…",
+    "Ausgewähltes Gerät wird aktualisiert…"
+  ],
+  "Stanje osveženo · {0} · {1:HH:mm:ss}": [
+    "Status refreshed · {0} · {1:HH:mm:ss}",
+    "Status aktualisiert · {0} · {1:HH:mm:ss}"
+  ],
+  "Tražim Shelly uređaje na lokalnoj mreži…": [
+    "Searching the local network for Shelly devices…",
+    "Lokales Netzwerk wird nach Shelly-Geräten durchsucht…"
+  ],
+  "Uređaji na mreži": [
+    "Network devices",
+    "Netzwerkgeräte"
+  ],
+  "Nema odgovora preko mDNS-a. Proverite da li je Shelly na istoj mreži ili ga dodajte po IP adresi.": [
+    "No mDNS response. Check whether the Shelly is on the same network or add it by IP address.",
+    "Keine mDNS-Antwort. Prüfen, ob das Shelly-Gerät im selben Netzwerk ist, oder es per IP-Adresse hinzufügen."
+  ],
+  "Proveravam Bluetooth adapter i tražim Shelly uređaje…": [
+    "Checking the Bluetooth adapter and searching for Shelly devices…",
+    "Bluetooth-Adapter wird geprüft und Shelly-Geräte werden gesucht…"
+  ],
+  "Bluetooth uređaji": [
+    "Bluetooth devices",
+    "Bluetooth-Geräte"
+  ],
+  "Pretraga je završena. Nema Shelly Bluetooth oglasa u dometu.": [
+    "Scan complete. No Shelly Bluetooth advertisements in range.",
+    "Suche abgeschlossen. Keine Shelly-Bluetooth-Signale in Reichweite."
+  ],
+  "{0} · pronađeno {1}.": [
+    "{0} · found {1}.",
+    "{0} · {1} gefunden."
+  ],
+  "Proveravam adresu…": [
+    "Checking the address…",
+    "Adresse wird geprüft…"
+  ],
+  "Dodat je uređaj {0}.": [
+    "Device {0} added.",
+    "Gerät {0} hinzugefügt."
+  ],
+  "Čitam identitet i stanje uređaja…": [
+    "Reading device identity and status…",
+    "Geräteinformationen und Status werden gelesen…"
+  ],
+  "Uparujem uređaj sa Windows računarom…": [
+    "Pairing the device with Windows…",
+    "Gerät wird mit Windows gekoppelt…"
+  ],
+  "Bluetooth uparivanje je završeno · {0}": [
+    "Bluetooth pairing complete · {0}",
+    "Bluetooth-Kopplung abgeschlossen · {0}"
+  ],
+  "Proveravam da li je dostupan stabilan firmver…": [
+    "Checking for a stable firmware update…",
+    "Verfügbarkeit eines stabilen Firmware-Updates wird geprüft…"
+  ],
+  "Uređaj ne prijavljuje noviju stabilnu verziju.": [
+    "The device does not report a newer stable version.",
+    "Das Gerät meldet keine neuere stabile Version."
+  ],
+  "Instalirati firmver {0} na uređaj „{1}“?\n\n": [
+    "Install firmware {0} on “{1}”?\n\n",
+    "Firmware {0} auf „{1}“ installieren?\n\n"
+  ],
+  "Uređaj može privremeno da prekine rad i ponovo se pokrene. Ostavite napajanje uključeno.": [
+    "The device may stop operating briefly and restart. Keep the power on.",
+    "Das Gerät kann den Betrieb kurz unterbrechen und neu starten. Stromversorgung eingeschaltet lassen."
+  ],
+  "Instaliraj": [
+    "Install",
+    "Installieren"
+  ],
+  "Proveravam uređaj i verziju pre instalacije…": [
+    "Checking the device and version before installation…",
+    "Gerät und Version werden vor der Installation geprüft…"
+  ],
+  "Uređaj preuzima i instalira firmver…": [
+    "The device is downloading and installing firmware…",
+    "Das Gerät lädt die Firmware herunter und installiert sie…"
+  ],
+  "Uređaj je najavio ponovno pokretanje. Čekam da se javi…": [
+    "The device announced a restart. Waiting for it to respond…",
+    "Das Gerät hat einen Neustart angekündigt. Warte auf eine Antwort…"
+  ],
+  "Proveravam ciljnu verziju firmvera…": [
+    "Checking the target firmware version…",
+    "Zielversion der Firmware wird geprüft…"
+  ],
+  "Dostupna verzija se promenila. Proverite firmver ponovo.": [
+    "The available version has changed. Check for firmware updates again.",
+    "Die verfügbare Version hat sich geändert. Erneut nach Firmware-Updates suchen."
+  ],
+  "Šaljem zahtev za instalaciju…": [
+    "Sending the installation request…",
+    "Installationsanfrage wird gesendet…"
+  ],
+  "Čekam da uređaj završi instalaciju i ponovo se javi…": [
+    "Waiting for the device to finish installation and respond again…",
+    "Warte auf den Abschluss der Installation und eine erneute Antwort des Geräts…"
+  ],
+  "Nadogradnja firmvera je u toku · {0}": [
+    "Firmware update in progress · {0}",
+    "Firmware-Update läuft · {0}"
+  ],
+  "Uređaj je prijavio grešku pri nadogradnji firmvera.": [
+    "The device reported a firmware update error.",
+    "Das Gerät hat einen Fehler beim Firmware-Update gemeldet."
+  ],
+  "Instalirana verzija {0}. Uređaj traži ponovno pokretanje.": [
+    "Version {0} installed. The device requires a restart.",
+    "Version {0} installiert. Geräteneustart erforderlich."
+  ],
+  "Instalirana verzija {0}. Uređaj se ponovo javio.": [
+    "Version {0} installed. The device is responding again.",
+    "Version {0} installiert. Das Gerät antwortet wieder."
+  ],
+  "Nadogradnja potvrđena · {0}": [
+    "Update confirmed · {0}",
+    "Update bestätigt · {0}"
+  ],
+  "Uređaj prijavljuje da je instalacija u toku…": [
+    "The device reports that installation is in progress…",
+    "Das Gerät meldet eine laufende Installation…"
+  ],
+  "Čekam uređaj nakon prekida veze…": [
+    "Waiting for the device after the connection was interrupted…",
+    "Warte nach der Verbindungsunterbrechung auf das Gerät…"
+  ],
+  "Nova verzija još nije potvrđena. Uređaj prijavljuje da je potrebno ponovno pokretanje.": [
+    "The new version has not yet been confirmed. The device reports that it needs a restart.",
+    "Die neue Version wurde noch nicht bestätigt. Das Gerät meldet, dass ein Neustart erforderlich ist."
+  ],
+  "Nova verzija još nije potvrđena. Osvežite uređaj kada se ponovo poveže.": [
+    "The new version has not yet been confirmed. Refresh the device once it reconnects.",
+    "Die neue Version wurde noch nicht bestätigt. Gerät nach erneuter Verbindung aktualisieren."
+  ],
+  "Isteklo je vreme za potvrdu instalacije.": [
+    "The installation confirmation timed out.",
+    "Zeitüberschreitung bei der Installationsbestätigung."
+  ],
+  "Instalacija nije potvrđena.": [
+    "Installation has not been confirmed.",
+    "Die Installation wurde nicht bestätigt."
+  ],
+  "Ponovno pokretanje": [
+    "Restart",
+    "Neustart"
+  ],
+  "Ponovo pokrenuti „{0}“?": [
+    "Restart “{0}”?",
+    "„{0}“ neu starten?"
+  ],
+  "Ponovo pokreni": [
+    "Restart",
+    "Neu starten"
+  ],
+  "Šaljem zahtev za ponovno pokretanje…": [
+    "Sending the restart request…",
+    "Neustartanfrage wird gesendet…"
+  ],
+  "Čekam da se uređaj ponovo javi…": [
+    "Waiting for the device to respond again…",
+    "Warte, bis das Gerät erneut antwortet…"
+  ],
+  "Uređaj se ponovo javio i spreman je za rad.": [
+    "The device is responding again and is ready.",
+    "Das Gerät antwortet wieder und ist betriebsbereit."
+  ],
+  "Uređaj je dostupan · {0}": [
+    "Device available · {0}",
+    "Gerät erreichbar · {0}"
+  ],
+  "Ponovno pokretanje još nije potvrđeno. Osvežite stanje uređaja.": [
+    "The restart has not yet been confirmed. Refresh the device status.",
+    "Der Neustart wurde noch nicht bestätigt. Gerätestatus aktualisieren."
+  ],
+  "Lozinka uređaja": [
+    "Device password",
+    "Gerätepasswort"
+  ],
+  "Prijava na Shelly": [
+    "Sign in to Shelly",
+    "Bei Shelly anmelden"
+  ],
+  "Prijava na uređaj": [
+    "Sign in to the device",
+    "Am Gerät anmelden"
+  ],
+  "Korisničko ime": [
+    "Username",
+    "Benutzername"
+  ],
+  "Otkaži": [
+    "Cancel",
+    "Abbrechen"
+  ],
+  "Prijavi se": [
+    "Sign in",
+    "Anmelden"
+  ],
+  "Uređaj nije vratio status.": [
+    "The device did not return a status.",
+    "Das Gerät hat keinen Status zurückgegeben."
+  ],
+  "Pronađen je Bluetooth oglas. Za ovaj uređaj nije utvrđena podrška za direktne BLE RPC komande.": [
+    "A Bluetooth advertisement was found. Direct BLE RPC support has not been confirmed for this device.",
+    "Ein Bluetooth-Signal wurde empfangen. Direkte BLE-RPC-Unterstützung wurde für dieses Gerät nicht bestätigt."
+  ],
+  "BLE adresa": [
+    "BLE address",
+    "BLE-Adresse"
+  ],
+  "Adresa": [
+    "Address",
+    "Adresse"
+  ],
+  "Šifra modela · {0}": [
+    "Model code · {0}",
+    "Modellcode · {0}"
+  ],
+  "Uređaj je dostupan": [
+    "The device is available",
+    "Das Gerät ist erreichbar"
+  ],
+  "Uređaj je van mreže ili nije dostupan": [
+    "The device is offline or unreachable",
+    "Das Gerät ist offline oder nicht erreichbar"
+  ],
+  "Stanje veze još nije provereno": [
+    "The connection has not been checked yet",
+    "Die Verbindung wurde noch nicht geprüft"
+  ],
+  "Uređaj je povezan sa Shelly Cloud-om.": [
+    "The device is connected to Shelly Cloud.",
+    "Das Gerät ist mit Shelly Cloud verbunden."
+  ],
+  "Uređaj trenutno nema vezu sa Shelly Cloud-om.": [
+    "The device is not currently connected to Shelly Cloud.",
+    "Das Gerät ist derzeit nicht mit Shelly Cloud verbunden."
+  ],
+  "Uređaj prijavljuje da je potrebno ponovno pokretanje.": [
+    "The device reports that a restart is required.",
+    "Das Gerät meldet, dass ein Neustart erforderlich ist."
+  ],
+  "Instalirana verzija · {0}": [
+    "Installed version · {0}",
+    "Installierte Version · {0}"
+  ],
+  "Nepoznato": [
+    "Unknown",
+    "Unbekannt"
+  ],
+  "Dostupna stabilna verzija · {0}": [
+    "Stable version available · {0}",
+    "Stabile Version verfügbar · {0}"
+  ],
+  " · za instalaciju izaberite LAN ili Bluetooth vezu": [
+    " · select LAN or Bluetooth to install",
+    " · zum Installieren LAN oder Bluetooth auswählen"
+  ],
+  "Provera instalacije je u toku…": [
+    "Installation verification in progress…",
+    "Installation wird geprüft…"
+  ],
+  "Za lokalnu nadogradnju izaberite LAN ili Bluetooth vezu ovog uređaja.": [
+    "Select this device’s LAN or Bluetooth connection to install the update locally.",
+    "Für ein lokales Update die LAN- oder Bluetooth-Verbindung des Geräts auswählen."
+  ],
+  "Za nadogradnju je potrebna podržana Shelly veza.": [
+    "A supported Shelly connection is required to update.",
+    "Für das Update ist eine unterstützte Shelly-Verbindung erforderlich."
+  ],
+  "Dostupan je odgovor uređaja u tabu Dijagnostika.": [
+    "The device response is available on the Diagnostics tab.",
+    "Die Antwort des Geräts ist auf der Registerkarte Diagnose verfügbar."
+  ],
+  "Adresa uređaja · ": [
+    "Device address · ",
+    "Geräteadresse · "
+  ],
+  "Windows nije mogao da otvori adresu uređaja u pregledaču.": [
+    "Windows could not open the device address in a browser.",
+    "Windows konnte die Geräteadresse nicht im Browser öffnen."
+  ],
+  "Položaj": [
+    "Position",
+    "Position"
+  ],
+  "Jačina svetla": [
+    "Brightness",
+    "Helligkeit"
+  ],
+  "Primeni": [
+    "Apply",
+    "Anwenden"
+  ],
+  "{0} · šaljem komandu…": [
+    "{0} · sending command…",
+    "{0} · Befehl wird gesendet…"
+  ],
+  "Komanda poslata · {0} · {1}": [
+    "Command sent · {0} · {1}",
+    "Befehl gesendet · {0} · {1}"
+  ],
+  "Uređaj je prihvatio komandu. Osvežavanje stanja nije uspelo. {0}": [
+    "The device accepted the command. The status could not be refreshed. {0}",
+    "Das Gerät hat den Befehl angenommen. Der Status konnte nicht aktualisiert werden. {0}"
+  ],
+  "Potrebni su ispravni podaci za prijavu.": [
+    "Valid sign-in details are required.",
+    "Gültige Anmeldedaten sind erforderlich."
+  ],
+  "oglas uređaja": [
+    "device advertisement",
+    "Gerätesignal"
+  ],
+  "Lokalna mreža": [
+    "Local network",
+    "Lokales Netzwerk"
+  ],
+  "Unesite IP adresu ili naziv uređaja, npr. 192.168.1.40 ili shellyplus1.local.": [
+    "Enter an IP address or device name, for example 192.168.1.40 or shellyplus1.local.",
+    "IP-Adresse oder Gerätenamen eingeben, zum Beispiel 192.168.1.40 oder shellyplus1.local."
+  ],
+  "Na ovoj adresi nije prepoznat Shelly uređaj.": [
+    "No Shelly device was identified at this address.",
+    "Unter dieser Adresse wurde kein Shelly-Gerät erkannt."
+  ],
+  "Na ovoj adresi sada odgovara drugi Shelly uređaj. Pretražite uređaje ponovo.": [
+    "A different Shelly device is now responding at this address. Scan for devices again.",
+    "Unter dieser Adresse antwortet jetzt ein anderes Shelly-Gerät. Gerätesuche erneut starten."
+  ],
+  "Uređaj je odbio nadogradnju firmvera.": [
+    "The device rejected the firmware update.",
+    "Das Gerät hat das Firmware-Update abgelehnt."
+  ],
+  "Uređaj trenutno nije dostupan preko Shelly Cloud-a.": [
+    "The device is currently unavailable through Shelly Cloud.",
+    "Das Gerät ist derzeit über Shelly Cloud nicht erreichbar."
+  ],
+  "Uređaj je vratio neočekivan RPC odgovor.": [
+    "The device returned an unexpected RPC response.",
+    "Das Gerät hat eine unerwartete RPC-Antwort zurückgegeben."
+  ],
+  "Uređaj je odbio zahtev (RPC kôd {0:0}).": [
+    "The device rejected the request (RPC code {0:0}).",
+    "Das Gerät hat die Anfrage abgelehnt (RPC-Code {0:0})."
+  ],
+  "Uređaj je vratio grešku na zahtev.": [
+    "The device returned an error for the request.",
+    "Das Gerät hat einen Fehler für die Anfrage zurückgegeben."
+  ],
+  "RPC odgovor ne sadrži rezultat.": [
+    "The RPC response does not contain a result.",
+    "Die RPC-Antwort enthält kein Ergebnis."
+  ],
+  "Ulaz": [
+    "Input",
+    "Eingang"
+  ],
+  "Temperatura": [
+    "Temperature",
+    "Temperatur"
+  ],
+  "Vlažnost": [
+    "Humidity",
+    "Luftfeuchtigkeit"
+  ],
+  "Merenje potrošnje": [
+    "Power metering",
+    "Leistungsmessung"
+  ],
+  "Aktivan": [
+    "Active",
+    "Aktiv"
+  ],
+  "Uključeno": [
+    "On",
+    "Ein"
+  ],
+  "Neaktivan": [
+    "Inactive",
+    "Inaktiv"
+  ],
+  "Isključeno": [
+    "Off",
+    "Aus"
+  ],
+  "Otvorena": [
+    "Open",
+    "Offen"
+  ],
+  "Zatvorena": [
+    "Closed",
+    "Geschlossen"
+  ],
+  "Otvaranje": [
+    "Opening",
+    "Wird geöffnet"
+  ],
+  "Zatvaranje": [
+    "Closing",
+    "Wird geschlossen"
+  ],
+  "Zaustavljena": [
+    "Stopped",
+    "Angehalten"
+  ],
+  "Podešavanja ovog izlaza nisu dostupna.": [
+    "Settings for this output are unavailable.",
+    "Für diesen Ausgang sind keine Einstellungen verfügbar."
+  ],
+  "Uređaj nije vratio podešavanja rasvete.": [
+    "The device did not return lighting settings.",
+    "Das Gerät hat keine Beleuchtungseinstellungen zurückgegeben."
+  ],
+  "Zaštićena": [
+    "Secured",
+    "Gesichert"
+  ],
+  "Uređaj nije potvrdio novo ime. Proverite podešavanja uređaja.": [
+    "The device did not confirm the new name. Check device settings.",
+    "Das Gerät hat den neuen Namen nicht bestätigt. Geräteeinstellungen prüfen."
+  ],
+  "Ovaj Gen1 uređaj može da skenira dok je u AP režimu. Naziv mreže možete uneti ručno.": [
+    "This Gen1 device can scan only in AP mode. You can enter the network name manually.",
+    "Dieses Gen1-Gerät kann nur im AP-Modus suchen. Der Netzwerkname kann manuell eingegeben werden."
+  ],
+  "Shelly nije uspeo da završi Wi‑Fi pretragu.": [
+    "Shelly could not complete the Wi‑Fi scan.",
+    "Shelly konnte die WLAN-Suche nicht abschließen."
+  ],
+  "Naziv Wi‑Fi mreže mora imati između 1 i 32 bajta.": [
+    "The Wi‑Fi network name must be between 1 and 32 bytes.",
+    "Der WLAN-Name muss 1 bis 32 Bytes lang sein."
+  ],
+  "Izabrana mreža koristi WPA2 Enterprise. Ovo podešavanje podržava otvorene mreže i mreže sa zajedničkom lozinkom.": [
+    "This network uses WPA2 Enterprise. This setup supports open networks and networks with a shared password.",
+    "Dieses Netzwerk verwendet WPA2 Enterprise. Die Einrichtung unterstützt offene WLANs und Netzwerke mit gemeinsamem Passwort."
+  ],
+  "Otvorena mreža ne koristi lozinku.": [
+    "An open network does not use a password.",
+    "Ein offenes Netzwerk verwendet kein Passwort."
+  ],
+  "Za zaštićenu mrežu unesite validnu Wi‑Fi lozinku.": [
+    "Enter a valid password for the secured Wi‑Fi network.",
+    "Ein gültiges Passwort für das geschützte WLAN eingeben."
+  ],
+  "Pon": [
+    "Mon",
+    "Mo"
+  ],
+  "Uto": [
+    "Tue",
+    "Di"
+  ],
+  "Sre": [
+    "Wed",
+    "Mi"
+  ],
+  "Čet": [
+    "Thu",
+    "Do"
+  ],
+  "Pet": [
+    "Fri",
+    "Fr"
+  ],
+  "Sub": [
+    "Sat",
+    "Sa"
+  ],
+  "Ned": [
+    "Sun",
+    "So"
+  ],
+  "svaki dan": [
+    "every day",
+    "täglich"
+  ],
+  "Ažuriraj firmver": [
+    "Update firmware",
+    "Firmware aktualisieren"
+  ],
+  "Akcija uređaja": [
+    "Device action",
+    "Geräteaktion"
+  ],
+  "Uređaj nije vratio podešavanja releja.": [
+    "The device did not return relay settings.",
+    "Das Gerät hat keine Relais-Einstellungen zurückgegeben."
+  ],
+  "Uređaj ne podržava otkazivanje ovog tajmera.": [
+    "The device does not support cancelling this timer.",
+    "Das Gerät unterstützt das Abbrechen dieses Timers nicht."
+  ],
+  "Uređaj nije vratio listu rasporeda.": [
+    "The device did not return a schedule list.",
+    "Das Gerät hat keine Zeitplanliste zurückgegeben."
+  ],
+  "Raspored na uređaju je promenjen. Osveži listu i pokušaj ponovo.": [
+    "The schedule changed on the device. Refresh the list and try again.",
+    "Der Zeitplan wurde auf dem Gerät geändert. Liste aktualisieren und erneut versuchen."
+  ],
+  "Uređaj nije potvrdio novu listu rasporeda.": [
+    "The device did not confirm the new schedule list.",
+    "Das Gerät hat die neue Zeitplanliste nicht bestätigt."
+  ],
+  "Nevažeći raspored uređaja.": [
+    "Invalid device schedule.",
+    "Ungültiger Zeitplan auf dem Gerät."
+  ],
+  "_Jezik": ["_Language", "_Sprache"],
+  "★ Omiljeni": ["★ Favourite", "★ Favorit"],
+  "Verzija {0}": ["Version {0}", "Version {0}"],
+  "Firmver ({0})": ["Firmware ({0})", "Firmware ({0})"],
+  "Novi firmver · {0}": ["New firmware · {0}", "Neue Firmware · {0}"],
+  "Od (HH:mm)": ["From (HH:mm)", "Von (HH:mm)"],
+  "Do (HH:mm)": ["To (HH:mm)", "Bis (HH:mm)"],
+  " · relej {0}": [" · relay {0}", " · Relais {0}"],
+  "Otvori veb interfejs uređaja u podrazumevanom pregledaču": ["Open the device web interface in the default browser", "Weboberfläche des Geräts im Standardbrowser öffnen"],
+  "Trenutno · {0}": ["Current · {0}", "Aktuell · {0}"],
+  "{0} · preostalo {1:0} s": ["{0} · {1:0} s remaining", "{0} · noch {1:0} s"],
+  "Postavi {0}%": ["Set {0}%", "{0}% einstellen"],
+  "Windows nema aktivnu IPv4 mrežnu vezu. Povežite računar na Wi‑Fi ili Ethernet i ponovite pretragu.": ["Windows has no active IPv4 connection. Connect to Wi‑Fi or Ethernet and scan again.", "Windows hat keine aktive IPv4-Verbindung. Über WLAN oder Ethernet verbinden und erneut suchen."],
+  "Cloud na uređaju": ["Cloud on device", "Cloud am Gerät"],
+  "Na ovom Cloud nalogu": ["On this Cloud account", "In diesem Cloud-Konto"],
+  "Dostupnost preko Cloud-a": ["Availability via Cloud", "Über Cloud erreichbar"],
+  "Uključeno · povezano": ["Enabled · connected", "Aktiviert · verbunden"],
+  "Uključeno · bez veze": ["Enabled · not connected", "Aktiviert · nicht verbunden"],
+  "Još nije očitano": ["Not read yet", "Noch nicht ausgelesen"],
+  "Dodat na nalog": ["Added to account", "Zum Konto hinzugefügt"],
+  "Nije dodat na nalog": ["Not added to account", "Nicht zum Konto hinzugefügt"],
+  "Potrebna je nova prijava": ["Sign-in required again", "Erneute Anmeldung erforderlich"],
+  "Nije potvrđeno": ["Not confirmed", "Nicht bestätigt"],
+  "Nalog nije povezan": ["Account not connected", "Konto nicht verbunden"],
+  "Čeka dodavanje na nalog": ["Awaiting addition to account", "Noch nicht zum Konto hinzugefügt"],
+  "Nije provereno": ["Not checked", "Nicht geprüft"],
+  "Otvori veb interfejs": ["Open web interface", "Weboberfläche öffnen"],
+  "Uključi Cloud u podešavanjima uređaja.": ["Enable Cloud in the device settings.", "Cloud in den Geräteeinstellungen aktivieren."],
+  "Prijavi se u Shelly Desk na nalog na koji dodaješ uređaje.": ["Sign in to Shelly Desk with the account you use to add devices.", "In Shelly Desk mit dem Konto anmelden, dem du Geräte hinzufügst."],
+  "Uređaj je sakriven u programu. U tabu Cloud izaberi „Prikaži uklonjene“.": ["The device is hidden in this app. Select “Show removed devices” on the Cloud tab.", "Das Gerät ist in der App ausgeblendet. Auf der Registerkarte Cloud „Entfernte Geräte anzeigen“ auswählen."],
+  "Uputstvo za dodavanje": ["Adding a device", "Anleitung zum Hinzufügen"],
+  "Dodaj uređaj na ovaj nalog u aplikaciji Shelly Smart Control, pa osveži Cloud uređaje u Shelly Desk-u.": ["Add the device to this account in Shelly Smart Control, then refresh Cloud devices in Shelly Desk.", "Gerät in Shelly Smart Control zu diesem Konto hinzufügen und anschließend die Cloud-Geräte in Shelly Desk aktualisieren."],
+  "Proveri Cloud vezu": ["Check Cloud connection", "Cloud-Verbindung prüfen"],
+  "Uređaj je na nalogu. Proveri njegovu vezu sa internetom, pa osveži Cloud uređaje.": ["The device is on the account. Check its internet connection, then refresh Cloud devices.", "Das Gerät ist im Konto. Internetverbindung des Geräts prüfen und anschließend die Cloud-Geräte aktualisieren."],
+  "Osveži Cloud listu da proveriš status ovog uređaja.": ["Refresh the Cloud list to check this device’s status.", "Cloud-Liste aktualisieren, um den Status dieses Geräts zu prüfen."],
+  "Proveri uređaj po Device ID-u u tabu Cloud ili se prijavi e‑poštom da učitaš listu naloga.": ["Look up the device by ID on the Cloud tab or sign in with email to load the account’s device list.", "Gerät auf der Registerkarte Cloud anhand der Geräte-ID prüfen oder per E-Mail anmelden, um die Geräteliste des Kontos zu laden."],
+  "Windows nije mogao da otvori adresu u pregledaču.": ["Windows could not open the address in the browser.", "Windows konnte die Adresse nicht im Browser öffnen."],
+  "Narednih 7 dana": ["Next 7 days", "Nächste 7 Tage"],
+  "Rasporedi za narednih 7 dana": ["Schedules for the next 7 days", "Zeitpläne für die nächsten 7 Tage"],
+  "Aktivni rasporedi lokalnih uređaja prikazani su po vremenu računara.": ["Active schedules from local devices are shown in the computer’s time zone.", "Aktive Zeitpläne lokaler Geräte werden in der Zeitzone des Computers angezeigt."],
+  "Osveži rasporede": ["Refresh schedules", "Zeitpläne aktualisieren"],
+  "Učitaj rasporede sa lokalnih uređaja.": ["Load schedules from local devices.", "Zeitpläne von lokalen Geräten laden."],
+  "Uređaj": ["Device", "Gerät"],
+  "{0} · relej {1}": ["{0} · relay {1}", "{0} · Relais {1}"],
+  "Suprotne komande": ["Conflicting commands", "Gegensätzliche Befehle"],
+  "Čitam rasporede sa lokalnih uređaja…": ["Reading schedules from local devices…", "Zeitpläne lokaler Geräte werden gelesen…"],
+  "{0} · uređaj je nedostupan.": ["{0} · device unavailable.", "{0} · Gerät nicht erreichbar."],
+  "{0} · termin rasporeda #{1} nije mogao da se izračuna.": ["{0} · could not calculate the time for schedule #{1}.", "{0} · Termin für Zeitplan Nr. {1} konnte nicht berechnet werden."],
+  "{0} · prikazano je prvih 20 termina rasporeda #{1}.": ["{0} · showing the first 20 occurrences of schedule #{1}.", "{0} · die ersten 20 Termine für Zeitplan Nr. {1} werden angezeigt."],
+  " · povratak za {0:g} s": [" · reverts in {0:g} s", " · schaltet nach {0:g} s zurück"],
+  "Pronađeno termina: {0}.": ["Occurrences found: {0}.", "Gefundene Termine: {0}."],
+  "Pregled rasporeda je osvežen.": ["Schedule overview refreshed.", "Zeitplanübersicht aktualisiert."],
+  "Rezervna kopija": ["Backup", "Sicherung"],
+  "Izvoz rezervne kopije": ["Export backup", "Sicherung exportieren"],
+  "Uvoz rezervne kopije": ["Import backup", "Sicherung importieren"],
+  "Datoteka nije važeća rezervna kopija Shelly Desk-a.": ["The file is not a valid Shelly Desk backup.", "Die Datei ist keine gültige Shelly-Desk-Sicherung."],
+  "Pripremam rezervnu kopiju…": ["Preparing the backup…", "Sicherung wird vorbereitet…"],
+  "Kopija sačuvana · uređaji {0} · scene {1} · rasporedi {2}.": ["Backup saved · devices {0} · scenes {1} · schedules {2}.", "Sicherung gespeichert · Geräte {0} · Szenen {1} · Zeitpläne {2}."],
+  "Preskočeno rasporeda van podržanih komandi releja: {0}.": ["Schedules outside supported relay commands skipped: {0}.", "Zeitpläne außerhalb unterstützter Relaisbefehle übersprungen: {0}."],
+  "Šta želiš da vratiš?": ["What do you want to restore?", "Was möchtest du wiederherstellen?"],
+  "Uvoz dodaje nove stavke. Postojeće stavke se zadržavaju.": ["Import adds new entries and keeps existing entries.", "Beim Import werden neue Einträge hinzugefügt. Bestehende Einträge bleiben erhalten."],
+  "Uređaji ({0})": ["Devices ({0})", "Geräte ({0})"],
+  "Scene ({0})": ["Scenes ({0})", "Szenen ({0})"],
+  "Izvorni uređaj iz kopije (opciono)": ["Source device from backup (optional)", "Quellgerät aus der Sicherung (optional)"],
+  "Ciljni lokalni uređaj": ["Target local device", "Lokales Zielgerät"],
+  "Vrati rasporede": ["Restore schedules", "Zeitpläne wiederherstellen"],
+  "Preusmeri lokalne komande uvezenih scena na ciljni uređaj": ["Redirect local commands in imported scenes to the target device", "Lokale Befehle importierter Szenen auf das Zielgerät umleiten"],
+  "Uvezi": ["Import", "Importieren"],
+  "Vraćanje rasporeda": ["Restore schedules", "Zeitpläne wiederherstellen"],
+  "Dodati rasporede iz kopije na „{0}“? Aktivni rasporedi će se izvršavati na uređaju.": ["Add schedules from the backup to “{0}”? Active schedules will run on the device.", "Zeitpläne aus der Sicherung zu „{0}“ hinzufügen? Aktive Zeitpläne werden auf dem Gerät ausgeführt."],
+  "Uvozim rezervnu kopiju…": ["Importing the backup…", "Sicherung wird importiert…"],
+  "Ciljni uređaj nema odgovarajući relej ili raspored.": ["There is no matching relay or schedule on the target device.", "Das Zielgerät hat kein passendes Relais oder keinen passenden Zeitplan."],
+  "Raspored #{0} je preskočen jer ciljni uređaj nema odgovarajući relej.": ["Schedule #{0} was skipped because the target does not have the corresponding relay.", "Zeitplan Nr. {0} wurde übersprungen, weil am Zielgerät das passende Relais fehlt."],
+  "Uvezeno · uređaji {0} · scene {1} · rasporedi {2}.": ["Imported · devices {0} · scenes {1} · schedules {2}.", "Importiert · Geräte {0} · Szenen {1} · Zeitpläne {2}."],
+  "Proveri": ["Check", "Prüfen"],
+  "Kanal {0}": ["Channel {0}", "Kanal {0}"],
+  "Spremno": ["Ready", "Bereit"],
+  "Scena ima komande koje nisu spremne. Pogledaj rezultate provere.": ["Some scene commands are not ready. See the check results.", "Einige Szenenbefehle sind noch nicht bereit. Prüfergebnis ansehen."],
+  "Sve komande scene su spremne.": ["All scene commands are ready.", "Alle Szenenbefehle sind bereit."],
+  "Pokretanje scene": ["Run scene", "Szene ausführen"],
+  "Pokrenuti scenu „{0}“ sa {1} komandi?": ["Run scene “{0}” with {1} commands?", "Szene „{0}“ mit {1} Befehlen ausführen?"],
+  "Potvrđeno": ["Confirmed", "Bestätigt"],
+  "Neuspešno · {0}": ["Failed · {0}", "Fehlgeschlagen · {0}"],
+  "Nije poslata": ["Not sent", "Nicht gesendet"],
+  "Rezultat scene · {0}": ["Scene result · {0}", "Szenenergebnis · {0}"],
+  "Dijagnostika veze": ["Connection diagnostics", "Verbindungsdiagnose"],
+  "Proveri vezu": ["Check connection", "Verbindung prüfen"],
+  "Još nema podataka": ["No data yet", "Noch keine Daten"],
+  "Veza: {0}\nPoslednja poznata IP adresa: {1}\nPoslednji odgovor: {2}\nPoslednja provera: {3}": ["Connection: {0}\nLast known IP address: {1}\nLast response: {2}\nLast check: {3}", "Verbindung: {0}\nLetzte bekannte IP-Adresse: {1}\nLetzte Antwort: {2}\nLetzte Prüfung: {3}"],
+  "Rezultat: {0}": ["Result: {0}", "Ergebnis: {0}"],
+  "Uređaj nije odgovorio u predviđenom roku.": ["The device did not respond in time.", "Das Gerät hat nicht rechtzeitig geantwortet."],
+  "Bluetooth veza nije uspostavljena.": ["The Bluetooth connection could not be established.", "Die Bluetooth-Verbindung konnte nicht hergestellt werden."],
+  "Identitet uređaja na ovoj adresi nije potvrđen.": ["The device identity at this address could not be confirmed.", "Die Geräteidentität unter dieser Adresse konnte nicht bestätigt werden."],
+  "Mrežna veza nije uspostavljena.": ["The network connection could not be established.", "Die Netzwerkverbindung konnte nicht hergestellt werden."],
+  "Uređaj odgovara i traži prijavu.": ["The device responds and requires sign-in.", "Das Gerät antwortet und erfordert eine Anmeldung."],
+  "Proveravam vezu sa uređajem…": ["Checking the device connection…", "Geräteverbindung wird geprüft…"],
+  "Provera veze je završena.": ["The connection check is complete.", "Die Verbindungsprüfung ist abgeschlossen."],
+  "Uređaj je najavio nadogradnju u dva koraka.": ["The device announced a two-step update.", "Das Gerät hat ein Update in zwei Schritten angekündigt."],
+  "Prvi korak završen · čekam nastavak nadogradnje": ["First step completed · waiting for the update to continue", "Erster Schritt abgeschlossen · warte auf die Fortsetzung des Updates"],
+  "Završni korak nadogradnje je u toku…": ["Final update step in progress…", "Letzter Update-Schritt läuft…"],
+  "Pretraži mrežu preko Shelly-ja": ["Scan network via Shelly", "Netzwerk über Shelly durchsuchen"],
+  "Tražim uređaje preko dostupnog Shelly-ja…": ["Searching through an available Shelly…", "Suche über ein erreichbares Shelly-Gerät…"],
+  "Tražim uređaje preko Shelly-ja „{0}“…": ["Searching through Shelly “{0}”…", "Suche über Shelly „{0}“…"],
+  "Pretraga preko Shelly-ja nije vratila uređaje. Za tu funkciju je potreban dostupan lokalni Shelly sa podrškom za mrežnu pretragu.": ["The Shelly scan found no devices. This feature requires an available local Shelly that supports network discovery.", "Die Suche über Shelly hat keine Geräte gefunden. Dafür ist ein erreichbares lokales Shelly-Gerät mit Netzwerkerkennung erforderlich."],
+  "Wi‑Fi klijent je isključen": ["Wi‑Fi client is off", "WLAN-Client ist deaktiviert"],
+  "Dodeljena IP adresa": ["IP address assigned", "IP-Adresse zugewiesen"],
+  "Povezivanje sa Wi‑Fi mrežom": ["Connecting to Wi‑Fi", "WLAN-Verbindung wird aufgebaut"],
+  "Povezan · čeka IP adresu": ["Connected · waiting for IP address", "Verbunden · warte auf IP-Adresse"],
+  "Nema Wi‑Fi veze": ["Wi‑Fi disconnected", "Keine WLAN-Verbindung"],
+  "Wi‑Fi stanje nije očitano": ["Wi‑Fi status not read yet", "WLAN-Status noch nicht ausgelesen"],
+  "Wi‑Fi: {0}": ["Wi‑Fi: {0}", "WLAN: {0}"],
+  "Veoma dobar signal": ["Very good signal", "Sehr gutes Signal"],
+  "Dobar signal": ["Good signal", "Gutes Signal"],
+  "Srednji signal": ["Fair signal", "Mittleres Signal"],
+  "Slab signal": ["Weak signal", "Schwaches Signal"],
+  "Veoma slab signal": ["Very weak signal", "Sehr schwaches Signal"],
+  "Signal: {0} dBm · {1}": ["Signal: {0} dBm · {1}", "Signal: {0} dBm · {1}"],
+  "Šifrovana kopija uređaja": ["Encrypted device backup", "Verschlüsselte Gerätesicherung"],
+  "Izaberi lokalni uređaj za šifrovanu kopiju.": ["Select a local device for the encrypted backup.", "Lokales Gerät für die verschlüsselte Sicherung auswählen."],
+  "Kopija je sačuvana · {0}": ["Backup saved · {0}", "Sicherung gespeichert · {0}"],
+  "Šifrovana kopija je spremna za preuzimanje.": ["The encrypted backup is ready to download.", "Die verschlüsselte Sicherung steht zum Download bereit."],
+  "Kopija na uređaju je zamenjena. Pripremi novu kopiju.": ["The backup on the device has been replaced. Prepare a new backup.", "Die Sicherung auf dem Gerät wurde ersetzt. Neue Sicherung vorbereiten."],
+  "Uređaj je prijavio grešku pri pravljenju kopije.": ["The device reported a backup error.", "Das Gerät hat einen Sicherungsfehler gemeldet."],
+  "Kopija je zakazana. Uređaj treba ponovo pokrenuti.": ["Backup scheduled. The device needs to restart.", "Sicherung eingeplant. Ein Geräteneustart ist erforderlich."],
+  "Proveri da li je kopija spremna za preuzimanje.": ["Check whether the backup is ready to download.", "Prüfen, ob die Sicherung zum Download bereitsteht."],
+  "Ovaj firmver ne podržava šifrovanu kopiju uređaja.": ["This firmware does not support encrypted device backups.", "Diese Firmware unterstützt keine verschlüsselte Gerätesicherung."],
+  "Uređaj pravi šifrovani ZIP pri sledećem restartu.": ["The device creates an encrypted ZIP on its next restart.", "Das Gerät erstellt beim nächsten Neustart eine verschlüsselte ZIP-Datei."],
+  "Pripremi kopiju": ["Prepare backup", "Sicherung vorbereiten"],
+  "Proveri kopiju": ["Check backup", "Sicherung prüfen"],
+  "Ponovo pokreni za kopiju": ["Restart for backup", "Für Sicherung neu starten"],
+  "Preuzmi ZIP": ["Download ZIP", "ZIP herunterladen"],
+  "Prikaži ključ": ["Show key", "Schlüssel anzeigen"],
+  "Proveravam kopiju uređaja…": ["Checking the device backup…", "Gerätesicherung wird geprüft…"],
+  "Pripremiti novu šifrovanu kopiju podešavanja? Uređaj će je napraviti pri sledećem restartu. Sačuvaj ključ prethodne kopije pre nastavka.": ["Prepare a new encrypted configuration backup? The device will create it on its next restart. Keep the key for the previous backup before continuing.", "Neue verschlüsselte Konfigurationssicherung vorbereiten? Das Gerät erstellt sie beim nächsten Neustart. Vor dem Fortfahren den Schlüssel der vorherigen Sicherung aufbewahren."],
+  "Zakazujem šifrovanu kopiju…": ["Scheduling the encrypted backup…", "Verschlüsselte Sicherung wird eingeplant…"],
+  "Windows nije mogao da otključa sačuvani ključ kopije.": ["Windows could not unlock the saved backup key.", "Windows konnte den gespeicherten Sicherungsschlüssel nicht entsperren."],
+  "Ključ šifrovane kopije": ["Encrypted backup key", "Schlüssel der verschlüsselten Sicherung"],
+  "Sačuvaj ovaj ključ odvojeno od ZIP datoteke. Potreban je za vraćanje kopije.": ["Keep this key separately from the ZIP file. You will need it to restore the backup.", "Diesen Schlüssel getrennt von der ZIP-Datei aufbewahren. Er wird zur Wiederherstellung benötigt."],
+  "Ponovo pokrenuti „{0}“ da pripremi kopiju?": ["Restart “{0}” to prepare its backup?", "„{0}“ neu starten, um die Sicherung zu erstellen?"],
+  "Čekam da uređaj pripremi kopiju…": ["Waiting for the device to prepare the backup…", "Warte, bis das Gerät die Sicherung erstellt…"],
+  "Kopija još nije potvrđena. Pokušaj ponovo dugmetom „Proveri kopiju“.": ["The backup has not been confirmed yet. Try “Check backup” again.", "Die Sicherung wurde noch nicht bestätigt. Erneut auf „Sicherung prüfen“ klicken."],
+  "Preuzmi šifrovanu kopiju": ["Download encrypted backup", "Verschlüsselte Sicherung herunterladen"],
+  "Preuzimam šifrovanu kopiju…": ["Downloading the encrypted backup…", "Verschlüsselte Sicherung wird heruntergeladen…"],
+  "Preuzimam šifrovanu kopiju · {0}%": ["Downloading encrypted backup · {0}%", "Verschlüsselte Sicherung wird heruntergeladen · {0}%"],
+  "Uređaj nije vratio ključ za šifrovanu kopiju.": ["The device did not return an encryption key.", "Das Gerät hat keinen Schlüssel für die verschlüsselte Sicherung zurückgegeben."],
+  "Uređaj nije vratio ispravnu šifrovanu ZIP kopiju.": ["The device did not return a valid encrypted ZIP backup.", "Das Gerät hat keine gültige verschlüsselte ZIP-Sicherung zurückgegeben."],
+  "Sistemski podaci": ["System information", "Systeminformationen"],
+  "Vreme rada od pokretanja": ["Uptime since startup", "Laufzeit seit dem Start"],
+  "Slobodan RAM": ["Free RAM", "Freier Arbeitsspeicher"],
+  "Slobodan prostor": ["Free storage", "Freier Speicherplatz"],
+  "Poslednje očitavanje: {0}": ["Last read: {0}", "Zuletzt ausgelesen: {0}"],
+  "Vreme rada: {0}\nSlobodan RAM: {1}\nSlobodan prostor: {2}": ["Uptime: {0}\nFree RAM: {1}\nFree storage: {2}", "Laufzeit: {0}\nFreier Arbeitsspeicher: {1}\nFreier Speicherplatz: {2}"],
+  "Fizički ulazi": ["Physical inputs", "Physische Eingänge"],
+  "Fizički ulaz": ["Physical input", "Physischer Eingang"],
+  "Podešavanje fizičkog ulaza": ["Physical input settings", "Einstellungen für den physischen Eingang"],
+  "Tip ulaza": ["Input type", "Eingangstyp"],
+  "Prekidač": ["Switch", "Schalter"],
+  "Taster": ["Push button", "Taster"],
+  "Način rada releja": ["Relay input mode", "Eingangsmodus des Relais"],
+  "Odvojen · ulaz ne upravlja relejem": ["Detached · the input does not control the relay", "Entkoppelt · der Eingang steuert das Relais nicht"],
+  "Prati položaj prekidača": ["Follow the switch position", "Schalterstellung folgen"],
+  "Promeni stanje pri svakoj promeni prekidača": ["Toggle on each switch change", "Bei jedem Schalterwechsel umschalten"],
+  "Promeni stanje pritiskom tastera": ["Toggle on button press", "Bei Tastendruck umschalten"],
+  "Povezani relej · {0}": ["Linked relay · {0}", "Zugeordnetes Relais · {0}"],
+  "Čitam podešavanja ulaza…": ["Reading input settings…", "Eingangseinstellungen werden gelesen…"],
+  "Podešavanja ulaza su učitana.": ["Input settings loaded.", "Eingangseinstellungen geladen."],
+  "Ovaj ulaz nema podešavanje digitalnog prekidača ili tastera.": ["This input has no digital switch or push button setting.", "Dieser Eingang unterstützt keine Einstellung als digitaler Schalter oder Taster."],
+  "Uređaj nije vratio podešavanja ulaza.": ["The device did not return input settings.", "Das Gerät hat keine Eingangseinstellungen zurückgegeben."],
+  "Podešavanja ulaza su promenjena. Osveži ih i pokušaj ponovo.": ["The input settings changed. Refresh and try again.", "Die Eingangseinstellungen wurden geändert. Aktualisieren und erneut versuchen."],
+  "Izaberi podržani tip i način rada ulaza.": ["Choose a supported input type and mode.", "Einen unterstützten Eingangstyp und Modus auswählen."],
+  "Izaberi način rada releja koji odgovara novom tipu ulaza.": ["Choose a relay mode that matches the new input type.", "Einen Relaismodus auswählen, der zum neuen Eingangstyp passt."],
+  "Uređaj još nije potvrdio sva podešavanja ulaza.": ["The device has yet to confirm all input settings.", "Das Gerät hat noch nicht alle Eingangseinstellungen bestätigt."],
+  "Uređaj nije potvrdio izmenu ulaza.": ["The device did not confirm the input change.", "Das Gerät hat die Eingangsänderung nicht bestätigt."],
+  "Čuvam podešavanja ulaza…": ["Saving input settings…", "Eingangseinstellungen werden gespeichert…"],
+  "Podešavanja ulaza su sačuvana.": ["Input settings saved.", "Eingangseinstellungen gespeichert."],
+  "Podešavanja ulaza su sačuvana. Uređaj traži ponovno pokretanje.": ["Input settings saved. The device requires a restart.", "Eingangseinstellungen gespeichert. Das Gerät muss neu gestartet werden."],
+  "Detektor dima": ["Smoke detector", "Rauchmelder"],
+  "Alarm za dim": ["Smoke alarm", "Rauchalarm"],
+  "Nema alarma": ["No alarm", "Kein Alarm"],
+  "Sat uređaja": ["Device clock", "Geräteuhr"],
+  "Čitam sat uređaja…": ["Reading the device clock…", "Geräteuhr wird gelesen…"],
+  "Sat uređaja još nije očitan.": ["The device clock has not been read yet.", "Die Geräteuhr wurde noch nicht ausgelesen."],
+  "Sat uređaja je očitan.": ["Device clock read.", "Geräteuhr ausgelesen."],
+  "Nije dostupno": ["Unavailable", "Nicht verfügbar"],
+  "Sat nije sinhronizovan": ["Clock is not synchronized", "Uhr ist nicht synchronisiert"],
+  "Vreme pri očitavanju: {0} · Zona: {1}\nPoslednja sinhronizacija: {2}": ["Time when read: {0} · Zone: {1}\nLast synchronization: {2}", "Uhrzeit beim Auslesen: {0} · Zeitzone: {1}\nLetzte Synchronisierung: {2}"],
+  "Sledeći termin · {0:dd.MM.yyyy. HH:mm:ss zzz} · {1}": ["Next run · {0:dd.MM.yyyy. HH:mm:ss zzz} · {1}", "Nächste Ausführung · {0:dd.MM.yyyy. HH:mm:ss zzz} · {1}"]
+}

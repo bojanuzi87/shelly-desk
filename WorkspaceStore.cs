@@ -1,0 +1,54 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace ShellyDesk;
+
+internal sealed record SavedDevice(
+    string Transport, string Address, string? AdvertisedName, string? HostName, string? AdvertisedModel,
+    bool BluetoothRpc, DeviceInfo? Info, bool Favorite, string? LanIp = null, string? ObservedIcon = null,
+    DateTimeOffset? LastSeen = null, DateTimeOffset? LastCheck = null, bool? LastResult = null, string? LastCheckReason = null);
+
+internal sealed record DeskSettings(
+    SavedDevice[] Devices, string? CloudServer = null, string? CloudSecret = null,
+    bool AutoRefresh = false, SavedScene[]? Scenes = null, bool AutoFirmware = true,
+    string? CloudGrant = null, string[]? HiddenCloudDevices = null, Dictionary<string, SavedNativeBackup>? NativeBackups = null);
+
+internal sealed class WorkspaceStore(string directory)
+{
+    private readonly string file = Path.Combine(directory, "workspace.json");
+    private static readonly JsonSerializerOptions Format = new() { WriteIndented = true };
+    public static WorkspaceStore ForCurrentUser() => new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk"));
+
+    public DeskSettings Load() => File.Exists(file)
+        ? JsonSerializer.Deserialize<DeskSettings>(File.ReadAllText(file)) ?? new([])
+        : new([]);
+
+    public void Save(DeskSettings state)
+    {
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, $"{Guid.NewGuid():N}.tmp");
+        try
+        {
+            File.WriteAllText(temporary, JsonSerializer.Serialize(state, Format));
+            File.Move(temporary, file, overwrite: true);
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+    }
+
+    public static string ProtectKey(string key)
+    {
+        var bytes = Encoding.UTF8.GetBytes(key);
+        try { return Convert.ToBase64String(ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser)); }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
+    }
+
+    public static string UnprotectKey(string protectedKey)
+    {
+        var bytes = ProtectedData.Unprotect(Convert.FromBase64String(protectedKey), null, DataProtectionScope.CurrentUser);
+        try { return Encoding.UTF8.GetString(bytes); }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
+    }
+}

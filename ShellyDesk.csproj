@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>false</NuGetAudit>
+    <AssemblyName>ShellyDesk</AssemblyName>
+    <Version>1.8.0</Version>
+    <Authors>Bojan Uzelac</Authors>
+    <Product>Shelly Desk</Product>
+    <ApplicationIcon>Assets/ShellyDesk.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Launcher/**/*.cs" />
+    <None Update="Bluetooth.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="Assets/Devices/*.png" />
+    <Resource Include="Assets/ShellyDesk.ico" />
+    <EmbeddedResource Include="Translations.json" LogicalName="ShellyDesk.Translations.json" />
+  </ItemGroup>
+  <Target Name="PublishWindowsLauncher" AfterTargets="Publish"
+          Condition="'$(UseAppHost)' == 'true' and '$(SelfContained)' != 'true' and ('$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64')">
+    <PropertyGroup>
+      <LauncherFramework>$(SystemRoot)\Microsoft.NET\Framework64\v4.0.30319</LauncherFramework>
+      <LauncherOutput>$(IntermediateOutputPath)ShellyDesk.Launcher.exe</LauncherOutput>
+    </PropertyGroup>
+    <ItemGroup>
+      <LauncherReference Include="$(LauncherFramework)\mscorlib.dll;$(LauncherFramework)\System.dll;$(LauncherFramework)\System.Core.dll;$(LauncherFramework)\System.Drawing.dll;$(LauncherFramework)\System.Windows.Forms.dll;$(LauncherFramework)\System.Net.Http.dll;$(LauncherFramework)\System.Web.Extensions.dll" />
+      <LauncherAttribute Include="System.Reflection.AssemblyProductAttribute">
+        <_Parameter1>$(Product)</_Parameter1>
+      </LauncherAttribute>
+      <LauncherAttribute Include="System.Reflection.AssemblyCompanyAttribute">
+        <_Parameter1>$(Authors)</_Parameter1>
+      </LauncherAttribute>
+      <LauncherAttribute Include="System.Reflection.AssemblyFileVersionAttribute">
+        <_Parameter1>$(FileVersion)</_Parameter1>
+      </LauncherAttribute>
+      <LauncherAttribute Include="System.Reflection.AssemblyInformationalVersionAttribute">
+        <_Parameter1>$(Version)</_Parameter1>
+      </LauncherAttribute>
+      <LauncherAttribute Include="System.Runtime.Versioning.TargetFrameworkAttribute">
+        <_Parameter1>.NETFramework,Version=v4.8</_Parameter1>
+      </LauncherAttribute>
+    </ItemGroup>
+    <WriteCodeFragment Language="C#" AssemblyAttributes="@(LauncherAttribute)" OutputFile="$(IntermediateOutputPath)Launcher.AssemblyInfo.cs">
+      <Output TaskParameter="OutputFile" PropertyName="LauncherAssemblyInfo" />
+    </WriteCodeFragment>
+    <Csc Sources="Launcher/Program.cs;$(LauncherAssemblyInfo)" References="@(LauncherReference)"
+         OutputAssembly="$(LauncherOutput)" TargetType="winexe" Platform="x64" NoStandardLib="true"
+         NoConfig="true" Optimize="true" UseSharedCompilation="false" Win32Icon="Assets/ShellyDesk.ico" />
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).exe" DestinationFiles="$(PublishDir)ShellyDesk.App.exe" />
+    <Copy SourceFiles="$(LauncherOutput)" DestinationFiles="$(PublishDir)ShellyDesk.exe" />
+  </Target>
+</Project>
