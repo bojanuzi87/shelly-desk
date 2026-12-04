@@ -31,7 +31,6 @@ public sealed partial class DeskWindow
                 catch (Exception ex) when (!token.IsCancellationRequested)
                 {
                     target.Online = ex is LoginException;
-                    if (target == selected && target.IsOffline) state = null;
                 }
                 ObserveMonitoring(target);
                 if (before != target.Online)
@@ -41,14 +40,13 @@ public sealed partial class DeskWindow
                     if (selected == target)
                     {
                         RenderHero();
-                        if (page == "device") RenderPage();
                     }
                 }
-                if (target.Favorite) RenderHomePage();
+                RefreshLiveDevice(target);
             }
         }
         if (ticks % 60 == 0 && cloud.OAuth is not null && devices.Any(item =>
-            item.IsCloud && (HasDeviceAlerts(item) || (page == "home" && item.Favorite) || HasPowerMeter(item))))
+            item.IsCloud && (saved.AutoRefresh || HasDeviceAlerts(item) || (page == "home" && item.Favorite) || HasPowerMeter(item))))
         {
             try { ApplyCloudInventory(await cloud.ListAsync(true, token), refreshWorkspace: false); }
             catch (Exception) when (!token.IsCancellationRequested) { }

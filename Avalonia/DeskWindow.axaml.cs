@@ -28,6 +28,7 @@ public sealed partial class DeskWindow : Window
     private JsonObject? state;
     private string page = "home", filter = "all";
     private bool rendering, busy;
+    private bool pendingDeviceRefresh;
     private int ticks;
 
     public DeskWindow() : this(false) { }
@@ -126,15 +127,15 @@ public sealed partial class DeskWindow : Window
         if (demo || busy) return;
         ticks++;
         if (ticks % 8 == 0 || ticks % 20 == 0)
-            _ = Run(MonitorDevices, false);
+            _ = Run(MonitorDevices, false, lockDeviceList: false);
     }
 
-    private async Task Run(Func<CancellationToken, Task> work, bool showErrors = true, string? message = null)
+    private async Task Run(Func<CancellationToken, Task> work, bool showErrors = true, string? message = null, bool lockDeviceList = true)
     {
         if (busy || lifetime.IsCancellationRequested) return;
         busy = true;
-        Busy.IsVisible = true;
-        Devices.IsEnabled = false;
+        Busy.IsVisible = showErrors || lockDeviceList;
+        if (lockDeviceList) Devices.IsEnabled = false;
         if (message is not null) Status(Lang.T(message));
         try { await work(lifetime.Token); }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
@@ -145,7 +146,17 @@ public sealed partial class DeskWindow : Window
             await Confirm(Lang.T("Greška"), Text(messageText), Lang.T("U redu"), false);
         }
         catch (Exception) when (!showErrors) { }
-        finally { busy = false; Busy.IsVisible = false; Devices.IsEnabled = true; }
+        finally
+        {
+            busy = false;
+            Busy.IsVisible = false;
+            if (lockDeviceList) Devices.IsEnabled = true;
+            if (pendingDeviceRefresh)
+            {
+                pendingDeviceRefresh = false;
+                _ = RefreshCurrent();
+            }
+        }
     }
 
     private void Status(string text, bool error = false)
@@ -162,29 +173,55 @@ public sealed partial class DeskWindow : Window
         RenderPage();
     }
 
+    private readonly Dictionary<ShellyDevice, (ListBoxItem Item, Action Update)> deviceRows = [];
+    private readonly Dictionary<string, ListBoxItem> groupRows = [];
+    private ListBoxItem[] visibleDeviceRows = [];
+    private string? renderedFilter;
+
     private void RefreshList()
     {
         if (rendering || Devices is null || Search is null || Filters is null) return;
         rendering = true;
         try
         {
+            foreach (var removed in deviceRows.Keys.Where(device => !devices.Contains(device)).ToArray())
+                deviceRows.Remove(removed);
             var term = Search.Text?.Trim() ?? "";
             var matches = devices.Where(device => (filter == "all" || device.TransportKey == filter) &&
                 (term.Length == 0 || $"{device.Name} {device.ModelLabel} {device.ListConnection}".Contains(term, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(item => item.ConnectionGroupOrder).ThenByDescending(item => item.Favorite).ThenBy(item => item.Name);
-            Devices.ItemsSource = matches.GroupBy(item => item.ConnectionGroup).SelectMany(group =>
+            var visible = new List<ListBoxItem>();
+            foreach (var group in matches.GroupBy(item => item.ConnectionGroup))
             {
-                var heading = new ListBoxItem
+                if (!groupRows.TryGetValue(group.Key, out var heading))
                 {
-                    IsEnabled = false,
-                    Focusable = false,
-                    Content = new TextBlock { Text = group.Key, Classes = { "eyebrow" }, Margin = new(4, 8, 0, 0) }
-                };
-                return group.Select(DeviceRow).Prepend(heading);
-            }).ToArray();
-            Devices.SelectedItem = TabBand.IsVisible
-                ? Devices.Items.OfType<ListBoxItem>().FirstOrDefault(row => row.Tag == selected) : null;
+                    heading = new ListBoxItem
+                    {
+                        IsEnabled = false,
+                        Focusable = false,
+                        Content = new TextBlock { Text = group.Key, Classes = { "eyebrow" }, Margin = new(4, 8, 0, 0) }
+                    };
+                    groupRows[group.Key] = heading;
+                }
+                visible.Add(heading);
+                foreach (var device in group)
+                {
+                    if (!deviceRows.TryGetValue(device, out var row))
+                        deviceRows[device] = row = DeviceRow(device);
+                    row.Update();
+                    visible.Add(row.Item);
+                }
+            }
+
+            if (!visibleDeviceRows.SequenceEqual(visible))
+            {
+                visibleDeviceRows = visible.ToArray();
+                Devices.ItemsSource = visibleDeviceRows;
+            }
+            Devices.SelectedItem = TabBand.IsVisible ? visibleDeviceRows.FirstOrDefault(row => row.Tag == selected) : null;
             DeviceCount.Text = devices.Count.ToString(CultureInfo.InvariantCulture);
+            if (renderedFilter == filter) return;
+            renderedFilter = filter;
             Filters.Children.Clear();
             foreach (var (key, label) in new[] { ("all", Lang.T("Svi")), ("lan", "LAN"), ("bluetooth", "BLE"), ("cloud", "Cloud") })
             {
@@ -196,27 +233,52 @@ public sealed partial class DeskWindow : Window
         finally { rendering = false; }
     }
 
-    private ListBoxItem DeviceRow(ShellyDevice device)
+    private (ListBoxItem Item, Action Update) DeviceRow(ShellyDevice device)
     {
         var row = new Grid { ColumnDefinitions = new("43,*,12"), ColumnSpacing = 9, Margin = new(4), MinHeight = 50 };
         var panel = new Border { Background = Color("#EAF0FB"), CornerRadius = new(10), Width = 43, Height = 43 };
-        if (Photo(device) is { } photo) panel.Child = new Image { Source = photo, Margin = new(3) };
-        else panel.Child = new PathIcon { Data = Geometry.Parse(device.ModelIcon), Width = 20, Height = 20, Foreground = Color("#235FD9") };
         var text = new StackPanel { Spacing = 3 };
         var title = Text(device.Name); title.FontWeight = FontWeight.SemiBold; title.TextTrimming = TextTrimming.CharacterEllipsis;
+        var model = Text("", 12, "muted");
+        var connection = Text("", 12, "muted");
+        var firmware = Text("", 11, "muted");
         text.Children.Add(title);
-        if (device.ShowModelInList) text.Children.Add(Text(device.ModelLabel, 12, "muted"));
-        text.Children.Add(Text(device.ListConnection, 12, "muted"));
-        if (device.AvailableFirmwareLabel is { } update)
-            text.Children.Add(Text(update, 11, "muted"));
+        text.Children.Add(model);
+        text.Children.Add(connection);
+        text.Children.Add(firmware);
         Grid.SetColumn(text, 1);
-        var dot = new Border { Width = 8, Height = 8, CornerRadius = new(4), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
-            Background = Color(device.Online is true ? "#18A47F" : device.IsOffline ? "#D16673" : "#A7B8CF") };
+        var dot = new Border { Width = 8, Height = 8, CornerRadius = new(4), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center };
         Grid.SetColumn(dot, 2);
         row.Children.Add(panel); row.Children.Add(text); row.Children.Add(dot);
-        return new ListBoxItem { Content = row, Tag = device, Opacity = device.IsOffline ? .65 : 1 };
-    }
+        var item = new ListBoxItem { Content = row, Tag = device };
+        (string?, string)? icon = null;
+        bool? online = null;
 
+        return (item, Update);
+
+        void Update()
+        {
+            var nextIcon = (device.ModelImage, device.ModelIcon);
+            if (icon != nextIcon)
+            {
+                icon = nextIcon;
+                if (Photo(device) is { } photo) panel.Child = new Image { Source = photo, Margin = new(3) };
+                else panel.Child = new PathIcon { Data = Geometry.Parse(nextIcon.ModelIcon), Width = 20, Height = 20, Foreground = Color("#235FD9") };
+            }
+            title.Text = device.Name;
+            model.Text = device.ModelLabel;
+            model.IsVisible = device.ShowModelInList;
+            connection.Text = device.ListConnection;
+            firmware.Text = device.AvailableFirmwareLabel;
+            firmware.IsVisible = firmware.Text is not null;
+            if (dot.Background is null || online != device.Online)
+            {
+                online = device.Online;
+                dot.Background = Color(online == true ? "#18A47F" : online == false ? "#D16673" : "#A7B8CF");
+                item.Opacity = device.IsOffline ? .65 : 1;
+            }
+        }
+    }
     private Bitmap? Photo(ShellyDevice device)
     {
         var path = device.ModelImage;
@@ -231,12 +293,14 @@ public sealed partial class DeskWindow : Window
 
     private async void SelectDevice(object? sender, SelectionChangedEventArgs e)
     {
-        if (rendering || busy || Devices.SelectedItem is not ListBoxItem { Tag: ShellyDevice device }) return;
+        if (rendering || Devices.SelectedItem is not ListBoxItem { Tag: ShellyDevice device }) return;
         selected = device;
         state = samples.GetValueOrDefault(device);
         page = "device";
         RefreshWorkspace();
-        if (!demo) await RefreshCurrent();
+        if (demo) return;
+        if (busy) pendingDeviceRefresh = true;
+        else await RefreshCurrent();
     }
 
     private void FilterDevices(object? sender, TextChangedEventArgs e) => RefreshList();
@@ -250,14 +314,17 @@ public sealed partial class DeskWindow : Window
                 ex is HttpRequestException { StatusCode: null } or OperationCanceledException or BluetoothTransportException)
             {
                 device.Online = false;
-                RefreshWorkspace();
+                if (selected == device) RenderHero();
+                RefreshList();
+                RefreshLiveDevice(device);
                 throw;
             }
-        }, message: "Čitam identitet i stanje uređaja…");
+        }, message: "Čitam identitet i stanje uređaja…", lockDeviceList: false);
     }
 
     private async Task ReadDevice(ShellyDevice device, CancellationToken token, bool identify, bool reportStatus = true)
     {
+        var oldChannels = device.Channels(samples.GetValueOrDefault(device));
         if (identify && !device.IsCloud)
         {
             await device.IdentifyAsync(token);
@@ -280,11 +347,16 @@ public sealed partial class DeskWindow : Window
         if (selected == device)
         {
             state = report;
-            if (identify || (page == "device" && reportStatus)) RefreshWorkspace();
-            else if (page == "device") RenderPage();
-            else if (page == "diagnostics") RenderPage();
-            else if (page == "power" && reportStatus) RenderPage();
+            if (identify || !oldChannels.Select(item => (item.Kind, item.Id)).SequenceEqual(
+                    device.Channels(report).Select(item => (item.Kind, item.Id))))
+            {
+                RenderHero();
+                RenderNavigation();
+            }
+            if (reportStatus && page is "diagnostics" or "power") RenderPage();
         }
+        RefreshLiveDevice(device);
+        RefreshList();
         Save();
         if (reportStatus) Status(Lang.F($"Stanje osveženo · {device.Name} · {DateTime.Now:HH:mm:ss}"));
     }

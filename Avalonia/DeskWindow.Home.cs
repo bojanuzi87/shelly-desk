@@ -28,12 +28,22 @@ public sealed partial class DeskWindow
             var body = new StackPanel { Spacing = 9 };
             var identity = Row();
             if (Photo(device) is { } photo) identity.Children.Add(new Image { Width = 36, Height = 30, Source = photo });
-            identity.Children.Add(Button(device.Name, () => _ = OpenFavourite(device), "quiet"));
+            var title = Button(device.Name, () => _ = OpenFavourite(device), "quiet");
+            identity.Children.Add(title);
             body.Children.Add(identity);
-            body.Children.Add(Text($"{device.ModelLabel} · {device.ListConnection} · {Lang.T(device.IsOffline ? "Nedostupan" : device.Online == true ? "Dostupan" : "Čeka proveru")}", 13, "muted"));
-            var channels = device.Channels(samples.GetValueOrDefault(device)).Where(channel => channel.Kind is "switch" or "light" or "rgb" or "rgbw" or "cover").ToArray();
-            foreach (var channel in channels) body.Children.Add(ChannelControl(device, channel));
-            if (channels.Length == 0) body.Children.Add(Button(Lang.T("Otvori uređaj"), () => _ = OpenFavourite(device)));
+            var description = Text("", 13, "muted");
+            body.Children.Add(description);
+            var outputRows = new StackPanel { Spacing = 8 };
+            body.Children.Add(outputRows);
+            var refresh = BindChannels(device, outputRows, channel => channel.Kind is "switch" or "light" or "rgb" or "rgbw" or "cover");
+            liveDevicePanels[device] = () =>
+            {
+                title.Content = device.Name;
+                description.Text = $"{device.ModelLabel} · {device.ListConnection} · " +
+                    (device.Online is null ? Lang.T("Čeka proveru") : DeviceAvailability(device));
+                refresh();
+            };
+            RefreshLiveDevice(device);
             var tile = new Border { Classes = { "card" }, Child = body, VerticalAlignment = VerticalAlignment.Top };
             Grid.SetRow(tile, index / columns);
             Grid.SetColumn(tile, index % columns);
@@ -67,12 +77,6 @@ public sealed partial class DeskWindow
                          (item.IsCloud ? cloud.Configured : item.Info?.Locked != true || item.Credential is not null)).ToArray())
                 try { await ReadDevice(device, token, false, false); }
                 catch (Exception) when (!token.IsCancellationRequested) { }
-            RenderHomePage();
-        }, false);
-    }
-
-    private void RenderHomePage()
-    {
-        if (page == "home") RenderPage();
+        }, false, lockDeviceList: false);
     }
 }

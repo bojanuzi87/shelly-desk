@@ -470,8 +470,8 @@ public sealed partial class DeskWindow
         else
         {
             RefreshList();
-            RenderHomePage();
-            if (page == "device" && selected?.IsCloud == true) RenderPage();
+            foreach (var device in liveDevicePanels.Keys.Where(device => device.IsCloud).ToArray())
+                RefreshLiveDevice(device);
         }
         return present.Count;
     }
@@ -525,7 +525,8 @@ public sealed partial class DeskWindow
             foreach (var target in targets)
                 try { await ReadDevice(target, token, false, false); }
                 catch (Exception) when (!token.IsCancellationRequested) { }
-        if (page == "home") RenderHomePage();
+        if (demo)
+            foreach (var target in targets) RefreshLiveDevice(target);
         Status(execution.Failure is null ? scene.Name : $"{scene.Name} · {execution.Confirmed}/{commands.Count} · {DeskErrors.Describe(execution.Failure)}",
             execution.Failure is not null);
     }

@@ -124,6 +124,7 @@ public sealed partial class DeskWindow
 
     private void RenderPage()
     {
+        liveDevicePanels.Clear();
         Surface.Children.Clear();
         switch (page)
         {
@@ -155,8 +156,8 @@ public sealed partial class DeskWindow
         }
         var metadata = new UniformGrid { Columns = 3 };
         metadata.Children.Add(Metric("Veza", device.ConnectionGroup));
-        metadata.Children.Add(Metric("Firmver", device.Info?.Firmware ?? "—"));
-        metadata.Children.Add(Metric("Status", device.Online switch { true => Lang.T("Dostupan"), false => Lang.T("Nedostupan"), _ => "—" }));
+        metadata.Children.Add(Metric("Firmver", device.Info?.Firmware ?? "—", out var firmwareValue));
+        metadata.Children.Add(Metric("Status", DeviceAvailability(device), out var statusValue));
         Surface.Children.Add(metadata);
         var wide = Bounds.Width >= 1180;
         var dashboard = new Grid
@@ -173,12 +174,32 @@ public sealed partial class DeskWindow
         dashboard.Children.Add(main);
         dashboard.Children.Add(side);
         var controls = Card("Kontrole", target: main);
-        var channels = device.Channels(state);
-        if (channels.Count == 0)
-            controls.Children.Add(Text(Lang.T(device.IsOffline ? "Uređaj trenutno nije dostupan." :
-                "Dostupan je odgovor uređaja u tabu Dijagnostika."), 13, "muted"));
-        foreach (var channel in channels) controls.Children.Add(ChannelControl(device, channel));
+        var channelRows = new StackPanel { Spacing = 8 };
+        controls.Children.Add(channelRows);
+        var refreshChannels = BindChannels(device, channelRows, _ => true);
+        var identityState = DeviceIdentity(device);
+        RenderDeviceIdentity(device, side);
+        liveDevicePanels[device] = () =>
+        {
+            refreshChannels();
+            firmwareValue.Text = device.Info?.Firmware ?? "—";
+            statusValue.Text = DeviceAvailability(device);
+            var nextIdentity = DeviceIdentity(device);
+            if (nextIdentity == identityState) return;
+            identityState = nextIdentity;
+            side.Children.Clear();
+            RenderDeviceIdentity(device, side);
+        };
+    }
 
+    private static string DeviceAvailability(ShellyDevice device) =>
+        device.Online switch { true => Lang.T("Dostupan"), false => Lang.T("Nedostupan"), _ => "—" };
+
+    private static (DeviceInfo?, string, WifiConnection?, bool?, bool?, bool?, bool) DeviceIdentity(ShellyDevice device) =>
+        (device.Info, device.ListConnection, device.Wifi, device.CloudConnected, device.CloudEnabled, device.RestartRequired, device.IsOffline);
+
+    private void RenderDeviceIdentity(ShellyDevice device, Panel side)
+    {
         var identity = Card("Identitet uređaja", target: side);
         identity.Children.Add(Text(device.ModelLabel, 16));
         if (device.Info is { } info)
@@ -238,7 +259,61 @@ public sealed partial class DeskWindow
         RefreshWorkspace();
     }
 
-    private Control ChannelControl(ShellyDevice device, Channel channel)
+    private readonly Dictionary<ShellyDevice, Action> liveDevicePanels = [];
+
+    private void RefreshLiveDevice(ShellyDevice device)
+    {
+        if (liveDevicePanels.TryGetValue(device, out var refresh)) refresh();
+    }
+
+    private Action BindChannels(ShellyDevice device, StackPanel host, Func<Channel, bool> include)
+    {
+        var rows = new Dictionary<(string Kind, int Id), (Control View, Action<Channel> Update)>();
+        var empty = Text("", 13, "muted");
+        Refresh();
+        return Refresh;
+
+        void Refresh()
+        {
+            var channels = device.Channels(samples.GetValueOrDefault(device)).Where(include).ToArray();
+            var keys = channels.Select(channel => (channel.Kind, channel.Id)).ToHashSet();
+            foreach (var key in rows.Keys.Where(key => !keys.Contains(key)).ToArray())
+            {
+                host.Children.Remove(rows[key].View);
+                rows.Remove(key);
+            }
+            if (channels.Length == 0)
+            {
+                empty.Text = Lang.T(device.IsOffline ? "Uređaj trenutno nije dostupan." :
+                    "Dostupan je odgovor uređaja u tabu Dijagnostika.");
+                if (host.Children.Count == 0) host.Children.Add(empty);
+                return;
+            }
+            host.Children.Remove(empty);
+            for (var index = 0; index < channels.Length; index++)
+            {
+                var channel = channels[index];
+                var key = (channel.Kind, channel.Id);
+                if (!rows.TryGetValue(key, out var row))
+                {
+                    row = ChannelControl(device, channel);
+                    rows.Add(key, row);
+                    host.Children.Insert(index, row.View);
+                }
+                else
+                {
+                    if (host.Children.IndexOf(row.View) != index)
+                    {
+                        host.Children.Remove(row.View);
+                        host.Children.Insert(index, row.View);
+                    }
+                    row.Update(channel);
+                }
+            }
+        }
+    }
+
+    private (Control View, Action<Channel> Update) ChannelControl(ShellyDevice device, Channel channel)
     {
         var body = new Grid { ColumnDefinitions = new("40,*,Auto"), ColumnSpacing = 13 };
         var icon = new Border { Width = 38, Height = 38, CornerRadius = new(10), Background = Color("#DDE9FF"),
@@ -247,68 +322,96 @@ public sealed partial class DeskWindow
         body.Children.Add(icon);
         var text = new StackPanel { Spacing = 3 };
         var headline = Text(channel.Name, 16); headline.FontWeight = FontWeight.SemiBold;
-        text.Children.Add(headline);
         var details = Text(channel.Details, 13, "muted");
+        text.Children.Add(headline);
         text.Children.Add(details);
         Grid.SetColumn(text, 1); body.Children.Add(text);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(commands, 2); body.Children.Add(commands);
-        if ((channel.Kind is "switch" or "light" or "rgb" or "rgbw") && channel.On.HasValue)
+        ToggleSwitch? toggle = null;
+        Slider? slider = null;
+        WrapPanel? sliderRow = null;
+        var current = channel;
+        var synchronizing = false;
+        var sending = false;
+        int? lastSliderReading = null;
+
+        if (channel.Kind is "switch" or "light" or "rgb" or "rgbw")
         {
-            var confirmed = channel.On.Value;
-            var synchronizing = false;
-            var toggle = new ToggleSwitch
-            {
-                IsChecked = confirmed, IsEnabled = !device.IsOffline && device.CanControl,
-                OnContent = Lang.T("Uključeno"), OffContent = Lang.T("Isključeno")
-            };
-            global::Avalonia.Automation.AutomationProperties.SetName(toggle, channel.Name);
+            toggle = new ToggleSwitch { OnContent = Lang.T("Uključeno"), OffContent = Lang.T("Isključeno") };
+            AutomationProperties.SetName(toggle, channel.Name);
             toggle.IsCheckedChanged += async (_, _) =>
             {
-                if (synchronizing || toggle.IsChecked is not bool desired || desired == confirmed) return;
-                if (!busy)
+                if (synchronizing || toggle.IsChecked is not bool desired || desired == current.On) return;
+                if (!busy && !sending && !device.IsOffline)
                 {
+                    sending = true;
                     toggle.IsEnabled = false;
                     try
                     {
                         if (demo)
                         {
-                            samples[device][$"{channel.Kind}:{channel.Id}"]!["output"] = desired;
-                            confirmed = desired;
-                            details.Text = Lang.T(desired ? "Uključeno" : "Isključeno");
-                            if (channel.Kind == "switch") activity.ObserveRelay(device.SceneKey, device.Name, channel.Id, desired, "shellydesk", DateTimeOffset.UtcNow);
+                            samples[device][$"{current.Kind}:{current.Id}"]!["output"] = desired;
+                            if (current.Kind == "switch")
+                                activity.ObserveRelay(device.SceneKey, device.Name, current.Id, desired, "shellydesk", DateTimeOffset.UtcNow);
+                            RefreshLiveDevice(device);
                         }
                         else await Run(token => WithDeviceLogin(device, async () =>
                         {
-                            await device.ControlAsync(channel, desired ? "on" : "off", null, token);
+                            await device.ControlAsync(current, desired ? "on" : "off", null, token);
                             await ReadDevice(device, token, false);
-                            confirmed = device.Channels(samples.GetValueOrDefault(device))
-                                .FirstOrDefault(item => item.Kind == channel.Kind && item.Id == channel.Id)?.On ?? confirmed;
-                            RenderHomePage();
-                        }), message: "Šaljem komandu…");
+                        }), message: "Šaljem komandu…", lockDeviceList: false);
                     }
-                    finally { toggle.IsEnabled = !device.IsOffline; }
+                    finally { sending = false; }
                 }
-                synchronizing = true;
-                toggle.IsChecked = confirmed;
-                synchronizing = false;
+                Update(current);
             };
             commands.Children.Add(toggle);
         }
         if (channel.Kind == "cover")
             foreach (var (label, action) in new[] { ("Otvori", "open"), ("Zaustavi", "stop"), ("Zatvori", "close") })
-                commands.Children.Add(Button(Lang.T(label), () => _ = SetChannel(device, channel, action, null)));
-        if (channel.Level is int level)
+                commands.Children.Add(Button(Lang.T(label), () => _ = SetChannel(device, current, action, null)));
+        if (channel.Kind is "light" or "rgb" or "rgbw" or "cover")
         {
-            var row = Row();
-            var slider = new Slider { Minimum = 0, Maximum = 100, Value = level, Width = 118 };
-            row.Children.Add(slider);
-            row.Children.Add(Button(Lang.T("Primeni"), () => _ = SetChannel(device, channel, "level", (int)slider.Value)));
-            text.Children.Add(row);
+            sliderRow = Row();
+            slider = new Slider { Minimum = 0, Maximum = 100, Width = 118 };
+            sliderRow.Children.Add(slider);
+            sliderRow.Children.Add(Button(Lang.T("Primeni"), () => _ = SetChannel(device, current, "level", (int)slider.Value)));
+            text.Children.Add(sliderRow);
         }
-        return new Border { Background = Color("#F5F8FE"), CornerRadius = new(12), Padding = new(13), Child = body };
-    }
 
+        Update(channel);
+        return (new Border { Background = Color("#F5F8FE"), CornerRadius = new(12), Padding = new(13), Child = body }, Update);
+
+        void Update(Channel next)
+        {
+            current = next;
+            headline.Text = next.Name;
+            details.Text = next.Details;
+            var available = device.CanControl && !device.IsOffline;
+            commands.IsEnabled = available;
+            if (toggle is not null)
+            {
+                synchronizing = true;
+                try
+                {
+                    toggle.IsEnabled = available && next.On.HasValue && !sending;
+                    if (next.On is bool on) toggle.IsChecked = on;
+                }
+                finally { synchronizing = false; }
+            }
+            if (slider is not null && sliderRow is not null)
+            {
+                sliderRow.IsVisible = next.Level.HasValue;
+                sliderRow.IsEnabled = available;
+                if (next.Level is int level && (lastSliderReading is null || slider.Value == lastSliderReading.Value || slider.Value == level))
+                {
+                    slider.Value = level;
+                    lastSliderReading = level;
+                }
+            }
+        }
+    }
     private Task SetChannel(ShellyDevice device, Channel channel, string action, int? value)
     {
         if (!device.CanControl || device.IsOffline) return Task.CompletedTask;
@@ -322,15 +425,17 @@ public sealed partial class DeskWindow
         {
             await device.ControlAsync(channel, action, value, token);
             await ReadDevice(device, token, false);
-            RenderHomePage();
+            RefreshLiveDevice(device);
         }));
     }
 
-    private static Border Metric(string label, string value)
+    private static Border Metric(string label, string value) => Metric(label, value, out _);
+
+    private static Border Metric(string label, string value, out TextBlock amount)
     {
         var body = new StackPanel { Spacing = 6 };
         body.Children.Add(Text(Lang.T(label), 13, "muted"));
-        var amount = Text(value, 20); amount.FontWeight = FontWeight.SemiBold;
+        amount = Text(value, 20); amount.FontWeight = FontWeight.SemiBold;
         body.Children.Add(amount);
         return new Border { Classes = { "card" }, Margin = new(0, 0, 7, 0), Child = body };
     }
