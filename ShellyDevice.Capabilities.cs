@@ -52,6 +52,7 @@ internal sealed partial class ShellyDevice
         (LegacyRelay || CanUseRpc("Switch.GetConfig", "Switch.SetConfig", "Switch.GetStatus", "Switch.Set"));
     public bool CanManageRelaySchedules => !IsCloud && !IsBluetooth &&
         (LegacyRelay || CanUseRpc("Schedule.List", "Schedule.Create", "Schedule.Update", "Schedule.Delete"));
+    public bool CanScheduleFirmwareUpdate => Info?.Generation >= 2 && CanManageRelaySchedules && CanUseRpc("Shelly.Update");
 
     public async Task ReadCapabilitiesAsync(CancellationToken token)
     {

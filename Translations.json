@@ -2239,6 +2239,10 @@
     "Update firmware",
     "Firmware aktualisieren"
   ],
+  "Shelly u izabranom terminu instalira dostupnu stabilnu verziju. Tokom ažuriranja može da se restartuje.": [
+    "Shelly installs an available stable firmware version at the scheduled time. It may restart during the update.",
+    "Shelly installiert zum gewählten Zeitpunkt eine verfügbare stabile Firmware-Version. Das Gerät kann dabei neu starten."
+  ],
   "Akcija uređaja": [
     "Device action",
     "Geräteaktion"

@@ -387,19 +387,23 @@ public partial class MainWindow
         var args = call.At("params") as JsonObject;
         var target = args.Number("id");
         ScheduleRelay.SelectedItem = ScheduleRelay.Items.OfType<Channel>().FirstOrDefault(channel => channel.Id == target) ?? relay;
-        var action = RelaySchedule.RelayAction(call);
-        preserveScheduleCalls = job is not null && (action is null || target is null || args is null ||
+        var firmwareSupported = !legacySchedules && Selected?.CanScheduleFirmwareUpdate == true;
+        var firmwareAction = firmwareSupported && RelaySchedule.IsStableFirmwareUpdate(call);
+        var action = firmwareAction ? "firmware" : RelaySchedule.RelayAction(call);
+        preserveScheduleCalls = job is not null && !firmwareAction && (action is null || target is null || args is null ||
             !ScheduleRelay.Items.OfType<Channel>().Any(channel => channel.Id == target) ||
             args.Any(pair => pair.Key is not ("id" or "on" or "toggle_after" or "tag")) ||
             call is not JsonObject callObject || callObject.Count != 2);
         if (preserveScheduleCalls && target.HasValue) ScheduleRelay.SelectedItem = relay;
         var actions = new List<TimerChoice> { new("on", Lang.T("Uključi")), new("off", Lang.T("Isključi")) };
         if (!legacySchedules) actions.Add(new("toggle", Lang.T("Promeni stanje")));
+        if (firmwareSupported) actions.Add(new("firmware", Lang.T("Ažuriraj firmver")));
         ScheduleAction.ItemsSource = actions;
         ScheduleAction.SelectedItem = actions.FirstOrDefault(choice => choice.Value == action) ?? actions[0];
         ScheduleFlipDelay.Text = args.Number("toggle_after") is double delay ? FormatSeconds(delay) : "";
         ScheduleActionFields.Visibility = preserveScheduleCalls ? Visibility.Collapsed : Visibility.Visible;
         PreservedScheduleActions.Visibility = preserveScheduleCalls ? Visibility.Visible : Visibility.Collapsed;
+        UpdateScheduleActionFields();
         SaveScheduleButton.IsEnabled = !legacySchedules || weekly;
     }
 
@@ -420,9 +424,16 @@ public partial class MainWindow
             : Lang.T("00:00 je ponoć · 12:00 je podne");
     }
 
-    private void ScheduleActionChanged(object sender, SelectionChangedEventArgs e) =>
-        ScheduleFlipFields.Visibility = !legacySchedules && (ScheduleAction.SelectedItem as TimerChoice)?.Value is "on" or "off"
-            ? Visibility.Visible : Visibility.Collapsed;
+    private void ScheduleActionChanged(object sender, SelectionChangedEventArgs e) => UpdateScheduleActionFields();
+
+    private void UpdateScheduleActionFields()
+    {
+        if (ScheduleFirmwareHint is null) return;
+        var action = (ScheduleAction.SelectedItem as TimerChoice)?.Value;
+        ScheduleRelay.Visibility = action == "firmware" ? Visibility.Collapsed : Visibility.Visible;
+        ScheduleFlipFields.Visibility = !legacySchedules && action is "on" or "off" ? Visibility.Visible : Visibility.Collapsed;
+        ScheduleFirmwareHint.Visibility = action == "firmware" && !preserveScheduleCalls ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private bool TryScheduleTime(out string timespec, out string legacyTime)
     {
@@ -457,7 +468,14 @@ public partial class MainWindow
         var enabled = ScheduleEnabled.IsChecked == true;
         var action = (ScheduleAction.SelectedItem as TimerChoice)?.Value;
         JsonArray? calls = null;
-        if (!legacySchedules && !preserveScheduleCalls)
+        if (!legacySchedules && !preserveScheduleCalls && action == "firmware")
+        {
+            if (Selected?.CanScheduleFirmwareUpdate != true) return;
+            // Editing an existing firmware schedule keeps its original RPC metadata.
+            if (previous?.Calls.Count != 1 || !RelaySchedule.IsStableFirmwareUpdate(previous.Calls[0]))
+                calls = [RelaySchedule.StableFirmwareUpdateCall()];
+        }
+        else if (!legacySchedules && !preserveScheduleCalls)
         {
             if (ScheduleRelay.SelectedItem is not Channel target || action is null) return;
             var args = new JsonObject { ["id"] = target.Id };

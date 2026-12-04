@@ -32,6 +32,17 @@ internal sealed record RelaySchedule(int Id, bool Enabled, string Time, JsonArra
         return call.At("params").Bool("on") switch { true => "on", false => "off", _ => null };
     }
 
+    public static bool IsStableFirmwareUpdate(JsonNode? call) =>
+        call is JsonObject firmware && firmware.All(field => field.Key is "method" or "params" or "origin") &&
+        string.Equals(firmware.Str("method"), "Shelly.Update", StringComparison.OrdinalIgnoreCase) &&
+        firmware.At("params") is JsonObject { Count: 1 } parameters && parameters.Str("stage") == "stable";
+
+    public static JsonObject StableFirmwareUpdateCall() => new()
+    {
+        ["method"] = "Shelly.Update",
+        ["params"] = new JsonObject { ["stage"] = "stable" }
+    };
+
     public string StateLabel => Enabled ? Lang.T("Aktivan") : Lang.T("Neaktivan");
     public string TimeLabel => TryReadWeeklyTime(Time, out var time, out _)
         ? time.ToString("HH:mm", CultureInfo.InvariantCulture) : Time;
