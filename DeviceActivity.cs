@@ -28,7 +28,8 @@ internal sealed record RelayActivityEntry(string Device, int Id, bool On, string
         "timer" or "auto_on" or "auto_off" => Lang.T("Tajmer"),
         "init" => Lang.T("Pokretanje uređaja"),
         "shellydesk" => "Shelly Desk",
-        "http" or "ws_in" or "ws" => Lang.T("Mrežna komanda"),
+        "http" or "http_in" => Lang.T("HTTP komanda"),
+        "ws_in" or "ws" => Lang.T("Mrežna komanda"),
         _ => string.IsNullOrWhiteSpace(Origin) ? "—" : Origin
     };
 }

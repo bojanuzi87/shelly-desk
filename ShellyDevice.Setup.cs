@@ -22,8 +22,7 @@ internal sealed record WifiConnection(string? Ssid, string? Ip, bool Connected)
     public string? Phase { get; init; }
     public int? Rssi { get; init; }
     public bool? ClientEnabled { get; init; }
-    public bool HasIp => Connected && IPAddress.TryParse(Ip, out var address) &&
-        !address.Equals(IPAddress.Any) && !address.Equals(IPAddress.IPv6Any);
+    public bool HasIp => Connected && ShellyDevice.Ipv4Address(Ip) is not null;
     public bool Matches(string target) => HasIp && Ssid == target;
 }
 
@@ -206,7 +205,7 @@ internal sealed partial class ShellyDevice
     {
         var phase = gen1 ? state.Bool("connected") switch { true => "connected", false => "disconnected", _ => null }
             : state.Str("status");
-        return new(state.Str("ssid"), state.Str(gen1 ? "ip" : "sta_ip"), phase is "connected" or "got ip")
+        return new(state.Str("ssid"), Ipv4Address(state.Str(gen1 ? "ip" : "sta_ip")), phase is "connected" or "got ip")
         {
             Phase = phase,
             Rssi = state.Number("rssi") is double rssi && rssi is < 0 and >= -127 ? (int)rssi : null

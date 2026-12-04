@@ -431,7 +431,7 @@ public sealed partial class DeskWindow : Window
         if (demo || string.IsNullOrWhiteSpace(NewAddress.Text)) return;
         await Run(async token =>
         {
-            var device = new ShellyDevice(ShellyDevice.NormalizeAddress(NewAddress.Text!).AbsoluteUri);
+            var device = new ShellyDevice(ShellyDevice.NormalizeIpv4Endpoint(NewAddress.Text!).AbsoluteUri);
             await device.IdentifyAsync(token);
             selected = AddDevice(device);
             state = null;

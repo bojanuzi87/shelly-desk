@@ -44,7 +44,7 @@ internal sealed class FirmwareSocket(ShellyDevice device, Action<FirmwareEvent> 
         try
         {
             session.socket.Options.Proxy = null;
-            var endpoint = ShellyDevice.NormalizeAddress(device.Address);
+            var endpoint = ShellyDevice.NormalizeIpv4Endpoint(device.Address);
             var url = new UriBuilder(endpoint) { Scheme = endpoint.Scheme == "https" ? "wss" : "ws", Path = "rpc" };
             await session.socket.ConnectAsync(url.Uri, limit.Token);
             await session.CallAsync("Shelly.GetStatus", new { }, limit.Token);

@@ -207,10 +207,9 @@ public sealed partial class DeskWindow
             identity.Children.Add(Text($"ID  ·  {info.Id}", 12, "muted"));
             identity.Children.Add(Text($"MAC  ·  {info.Mac}", 12, "muted"));
         }
-        if (!device.IsCloud && !device.IsBluetooth)
+        if (device.LocalWebAddress is { } web)
         {
-            var link = Button(device.ListConnection, () =>
-                OpenBrowser(ShellyDevice.NormalizeAddress(device.LanIp ?? device.Address).AbsoluteUri), "quiet");
+            var link = Button(device.ListConnection, () => OpenBrowser(web.AbsoluteUri), "quiet");
             link.Content = new StackPanel
             {
                 Orientation = Orientation.Horizontal, Spacing = 7,

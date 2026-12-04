@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -12,27 +14,43 @@ internal static class Program
 {
     internal static string[]? ActivationArguments { get; private set; }
     internal static bool UpdateFailed { get; private set; }
+    private static string[]? restartPreviousArguments;
 
     [STAThread]
     public static void Main(string[] args)
     {
-        if (args.FirstOrDefault() == "--activate-and-exit")
-        {
-            if (AppUpdates.WaitForPreviousInstance(args)) AppUpdates.Activate();
-            return;
-        }
-        if (args.FirstOrDefault() == "--activate-update")
+        AppContext.SetSwitch("System.Net.DisableIPv6", true);
+        var activation = args.FirstOrDefault() is "--activate-update" or "--activate-and-exit";
+        var activateAndExit = args.FirstOrDefault() == "--activate-and-exit";
+        if (activation)
         {
             if (!AppUpdates.WaitForPreviousInstance(args)) return;
             ActivationArguments = args;
             args = args.Skip(3).ToArray();
         }
-        UpdateFailed = args.Contains("--update-failed");
-        try { BuildAvaloniaApp().StartWithClassicDesktopLifetime(args); }
-        catch when (ActivationArguments is { } activation)
+        var scope = args.Contains("--demo") ? AppUpdates.InstallationFolder : AvaloniaApp.Profile;
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(scope.ToUpperInvariant())));
+        using var instance = new Mutex(false, @"Local\ShellyDesk.Application." + key);
+        bool acquired;
+        try { acquired = instance.WaitOne(0); }
+        catch (AbandonedMutexException) { acquired = true; }
+        if (!acquired) return;
+
+        try
         {
-            AppUpdates.RestartPrevious(activation);
+            if (activateAndExit) AppUpdates.Activate();
+            else
+            {
+                UpdateFailed = args.Contains("--update-failed");
+                BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+            }
         }
+        catch when (ActivationArguments is not null)
+        {
+            restartPreviousArguments = activateAndExit ? null : ActivationArguments;
+        }
+        finally { instance.ReleaseMutex(); }
+        if (restartPreviousArguments is { } previous) AppUpdates.RestartPrevious(previous);
     }
 
     internal static void CompleteActivation(IClassicDesktopStyleApplicationLifetime desktop, Window window)
@@ -47,7 +65,7 @@ internal static class Program
                 return;
             }
             ActivationArguments = null;
-            AppUpdates.RestartPrevious(activation);
+            restartPreviousArguments = activation;
             desktop.Shutdown();
         };
     }

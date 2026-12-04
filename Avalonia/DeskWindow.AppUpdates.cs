@@ -23,7 +23,7 @@ public sealed partial class DeskWindow
 
     private void PollAppUpdates()
     {
-        if (lifetime.IsCancellationRequested || busy || OwnedWindows.Any(window => window.IsVisible)) return;
+        if (applyingAppUpdate || lifetime.IsCancellationRequested || busy || OwnedWindows.Any(window => window.IsVisible)) return;
         if (preparedAppUpdate is { } update)
         {
             if (restartWhenIdle) RestartForAppUpdate(update);
@@ -34,6 +34,7 @@ public sealed partial class DeskWindow
 
     private async void CheckAppUpdate(object? sender, RoutedEventArgs e)
     {
+        if (applyingAppUpdate) return;
         if (!AppUpdates.IsInstalled)
         {
             Status(Lang.T("Ažuriranje je dostupno iz objavljenog Shelly Desk paketa."), true);
@@ -128,15 +129,16 @@ public sealed partial class DeskWindow
     {
         if (!e.Cancel && installOnExit && !applyingAppUpdate && preparedAppUpdate is { } update)
         {
+            applyingAppUpdate = true;
             try
             {
                 Save();
                 AppUpdates.StartPreparedUpdate(update, demo, reopen: false);
-                applyingAppUpdate = true;
             }
             catch (Exception ex)
             {
                 e.Cancel = true;
+                applyingAppUpdate = false;
                 installOnExit = false;
                 ReportUpdateError(ex);
             }
@@ -145,16 +147,18 @@ public sealed partial class DeskWindow
 
     private void RestartForAppUpdate(PreparedAppUpdate update)
     {
+        if (applyingAppUpdate) return;
+        applyingAppUpdate = true;
+        restartWhenIdle = false;
         try
         {
             Save();
             AppUpdates.StartPreparedUpdate(update, demo, reopen: true);
-            applyingAppUpdate = true;
             Close();
         }
         catch (Exception ex)
         {
-            restartWhenIdle = false;
+            applyingAppUpdate = false;
             ReportUpdateError(ex);
         }
     }

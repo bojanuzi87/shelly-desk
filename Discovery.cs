@@ -27,11 +27,10 @@ internal static class Discovery
                 var match = System.Text.RegularExpressions.Regex.Match(entry.Str("host") ?? "",
                     @"-([0-9a-f]{12})(?:\.local\.?)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
                 var mac = match.Success ? match.Groups[1].Value : null;
-                var addresses = new[] { entry.At("ipv4") as JsonArray, entry.At("ipv6") as JsonArray };
-                foreach (var address in addresses.OfType<JsonArray>().SelectMany(list => list))
+                if (entry.At("ipv4") is not JsonArray addresses) continue;
+                foreach (var address in addresses)
                     if (address is JsonValue value && value.TryGetValue<string>(out var text) && IPAddress.TryParse(text, out var ip) &&
-                        !IPAddress.IsLoopback(ip) && !ip.IsIPv6Multicast && !ip.IsIPv6LinkLocal &&
-                        !ip.Equals(IPAddress.Any) && !ip.Equals(IPAddress.IPv6Any))
+                        ip.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(ip) && !ip.Equals(IPAddress.Any))
                         yield return (ip, mac);
             }
         }
@@ -41,7 +40,7 @@ internal static class Discovery
     {
         var local = NetworkInterface.GetAllNetworkInterfaces().Where(nic => nic.OperationalStatus == OperationalStatus.Up)
             .SelectMany(nic => nic.GetIPProperties().UnicastAddresses)
-            .Where(item => !IPAddress.IsLoopback(item.Address)).ToArray();
+            .Where(item => item.Address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(item.Address)).ToArray();
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(12));
         var endpoints = new HashSet<(IPAddress Ip, string? Mac)>();

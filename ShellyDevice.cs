@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -49,7 +50,10 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
         ? $"Bluetooth · {(CanControl ? "BLE RPC" : Lang.T("oglas uređaja"))}"
         : Lang.T("Lokalna mreža");
     public string ListConnection => IsCloud ? "Cloud" : IsBluetooth ? "Bluetooth"
-        : LanIp ?? NormalizeAddress(Address).Host;
+        : LanIp ?? (NormalizeAddress(Address) is { HostNameType: not UriHostNameType.IPv6 } endpoint
+            ? endpoint.Host : Lang.T("IPv4 adresa nije dostupna"));
+    public Uri? LocalWebAddress => IsCloud || IsBluetooth ? null :
+        NormalizeAddress(LanIp ?? Address) is { HostNameType: not UriHostNameType.IPv6 } endpoint ? endpoint : null;
     public string? LanIp { get; private set; }
     public string TransportKey => IsCloud ? "cloud" : IsBluetooth ? "bluetooth" : "lan";
     public string ConnectionGroup => IsCloud ? "Cloud" : IsBluetooth ? "Bluetooth" : Lang.T("Lokalna mreža");
@@ -108,7 +112,10 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
             : new(saved.Address, saved.Transport == "bluetooth" ? saved.AdvertisedName ?? "Shelly BLE" : null,
                 saved.BluetoothRpc, saved.HostName, saved.AdvertisedModel);
         device.Info = saved.Info;
-        device.LanIp = saved.LanIp;
+        device.LanIp = Ipv4Address(saved.LanIp);
+        if (saved.Transport == "lan" && device.LanIp is { } knownIpv4 &&
+            NormalizeAddress(saved.Address) is { HostNameType: UriHostNameType.IPv6 } oldAddress)
+            device.Address = new UriBuilder(oldAddress) { Host = knownIpv4 }.Uri.AbsoluteUri;
         device.observedIcon = saved.ObservedIcon;
         device.LastSeen = saved.LastSeen;
         device.LastCheck = saved.LastCheck;
@@ -134,6 +141,23 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
             throw new DeskInputException(Lang.T("Unesite IP adresu ili naziv uređaja, npr. 192.168.1.40 ili shellyplus1.local."));
         return uri;
     }
+
+    public static Uri NormalizeIpv4Endpoint(string value)
+    {
+        if (IPAddress.TryParse(value.Trim(), out var literal) && literal.AddressFamily == AddressFamily.InterNetworkV6)
+            throw Ipv6Disabled();
+        var uri = NormalizeAddress(value);
+        if (uri.HostNameType == UriHostNameType.IPv6)
+            throw Ipv6Disabled();
+        return uri;
+    }
+
+    private static DeskInputException Ipv6Disabled() =>
+        new(Lang.T("IPv6 je isključen u Shelly Desk-u. Unesi IPv4 adresu ili naziv uređaja."));
+
+    internal static string? Ipv4Address(string? value) =>
+        IPAddress.TryParse(value, out var address) && address.AddressFamily == AddressFamily.InterNetwork &&
+        !address.Equals(IPAddress.Any) ? address.ToString() : null;
 
     public async Task<DeviceInfo> IdentifyAsync(CancellationToken token, bool probe = false)
     {
@@ -212,7 +236,7 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
             if (!IsBluetooth)
             {
                 var actual = NormalizeAddress(Address).Host;
-                LanIp = IPAddress.TryParse(actual, out _) ? actual : local.At("eth").Str("ip") ?? Wifi?.Ip ?? LanIp;
+                LanIp = Ipv4Address(actual) ?? Ipv4Address(local.At("eth").Str("ip")) ?? Wifi?.Ip ?? LanIp;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ListConnection)));
             }
             return local;
@@ -401,7 +425,7 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(seconds));
-        var baseUri = NormalizeAddress(Address);
+        var baseUri = NormalizeIpv4Endpoint(Address);
         var credentials = Credential is null ? null : new CredentialCache();
         credentials?.Add(baseUri, "Basic", Credential!);
         credentials?.Add(baseUri, "Digest", Credential!);

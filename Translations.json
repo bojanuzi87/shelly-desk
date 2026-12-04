@@ -2603,5 +2603,8 @@
   "Ponovo pokreni sada": ["Restart now", "Jetzt neu starten"],
   "Instaliraj pri zatvaranju": ["Install when closing", "Beim Beenden installieren"],
   "Nova verzija će biti spremna pri sledećem pokretanju.": ["The new version will be ready the next time you start the app.", "Die neue Version ist beim nächsten Start verfügbar."],
-  "Windows nije prihvatio probno obaveštenje.": ["Windows did not accept the test notification.", "Windows hat die Testbenachrichtigung nicht angenommen."]
+  "Windows nije prihvatio probno obaveštenje.": ["Windows did not accept the test notification.", "Windows hat die Testbenachrichtigung nicht angenommen."],
+  "HTTP komanda": ["HTTP command", "HTTP-Befehl"],
+  "IPv4 adresa nije dostupna": ["IPv4 address unavailable", "IPv4-Adresse nicht verfügbar"],
+  "IPv6 je isključen u Shelly Desk-u. Unesi IPv4 adresu ili naziv uređaja.": ["IPv6 is disabled in Shelly Desk. Enter an IPv4 address or a device hostname.", "IPv6 ist in Shelly Desk deaktiviert. Gib eine IPv4-Adresse oder einen Gerätenamen ein."]
 }

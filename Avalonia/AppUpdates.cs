@@ -37,6 +37,7 @@ internal static partial class AppUpdates
     private static DirectoryInfo RunningFolder => new(AppContext.BaseDirectory);
     private static DirectoryInfo Installation => RunningFolder.Parent is { Name: VersionsDirectory, Parent: { } root }
         ? root : RunningFolder;
+    internal static string InstallationFolder => Installation.FullName;
 
     public static bool IsInstalled => File.Exists(Path.Combine(Installation.FullName, "ShellyDesk.App.exe")) &&
         File.Exists(Path.Combine(Installation.FullName, "ShellyDesk.exe")) && ArchitectureName is not null;
