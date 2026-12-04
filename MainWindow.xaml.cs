@@ -385,7 +385,7 @@ public partial class MainWindow : Window
                                     ? Lang.F($"Instalirana verzija {current.Firmware}. Uređaj traži ponovno pokretanje.")
                                     : Lang.F($"Instalirana verzija {current.Firmware}. Uređaj se ponovo javio."), 100);
                                 SetStatus(Lang.F($"Nadogradnja potvrđena · {device.Name}"));
-                                SaveWorkspace();
+                                RecordFirmwareResult(device, before, current.Firmware, "confirmed");
                                 return;
                             }
                             var previouslyMultiple = progress.MultipleSteps;
@@ -430,13 +430,17 @@ public partial class MainWindow : Window
                         ? Lang.T("Nova verzija još nije potvrđena. Uređaj prijavljuje da je potrebno ponovno pokretanje.")
                         : Lang.T("Nova verzija još nije potvrđena. Osvežite uređaj kada se ponovo poveže.");
                     SetStatus(Lang.T("Isteklo je vreme za potvrdu instalacije."), true);
+                    RecordFirmwareResult(device, before, selectedOffer.ExpectedVersion, "unconfirmed");
                 }
                 finally { await timeout.CancelAsync(); await observation; }
             }
-            catch
+            catch (Exception ex)
             {
                 FirmwareProgressRow.Visibility = Visibility.Collapsed;
                 FirmwareStatus.Text = Lang.T("Instalacija nije potvrđena.");
+                if (requestSent && !token.IsCancellationRequested)
+                    RecordFirmwareResult(device, before, selectedOffer.ExpectedVersion,
+                        latest is { Phase: "error" } || ex is DeskOperationException ? "failed" : "unconfirmed");
                 throw;
             }
             finally
@@ -537,10 +541,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task ReadStatusAsync(ShellyDevice device, CancellationToken token)
+    private async Task ReadStatusAsync(ShellyDevice device, CancellationToken token, int? appCommandRelay = null)
     {
         var state = await device.StatusAsync(token);
         if (state is not JsonObject) throw new InvalidDataException(Lang.T("Uređaj nije vratio status."));
+        ObserveDeviceFirmware(device);
+        ObserveRelayActivity(device, state, appCommandRelay);
         if (device.CanCheckNativeBackup && state.At("sys").At("backup") is JsonObject)
             ObserveNativeBackup(device, NativeBackupStatus.FromSystem(state.At("sys")));
         RenderIdentity(device, firmware: false);
@@ -751,7 +757,7 @@ public partial class MainWindow : Window
             });
             try
             {
-                await ReadStatusAsync(device, token);
+                await ReadStatusAsync(device, token, channel.Kind == "switch" ? channel.Id : null);
                 SetStatus(Lang.F($"Komanda poslata · {device.Name} · {channel.Name}"));
             }
             catch (Exception ex) when (!token.IsCancellationRequested)

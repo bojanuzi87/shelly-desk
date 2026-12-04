@@ -68,6 +68,7 @@ public partial class MainWindow
             else
             {
                 await device.IdentifyAsync(check.Token);
+                if (!check.IsCancellationRequested && devices.Contains(device)) ObserveDeviceFirmware(device);
                 offer = await device.CheckFirmwareAsync(check.Token);
             }
             if (check.IsCancellationRequested || !devices.Contains(device)) return;

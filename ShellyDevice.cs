@@ -221,6 +221,9 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
         return ApplyCloudState(await cloud.ReadAsync(Address, token));
     }
 
+    public Task<JsonNode?> ReadActivityStatusAsync(CancellationToken token) =>
+        Info?.Generation == 1 ? HttpAsync("status", null, token, 3) : RpcAsync("Shelly.GetStatus", null, token, 3);
+
     public JsonNode ApplyCloudState(JsonObject entry)
     {
         var status = entry.At("status");

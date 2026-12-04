@@ -47,6 +47,9 @@ public partial class MainWindow
             workspaceLoaded = true;
             foreach (var saved in settings.Devices ?? [])
                 devices.Add(ShellyDevice.Restore(saved, cloud));
+            activity.Restore(settings.Activity);
+            foreach (var device in devices.Where(device => !device.IsCloud))
+                activity.SeedFirmware(device.SceneKey, device.Info?.Firmware);
             automaticRefresh = AutoRefreshMenu.IsChecked = settings.AutoRefresh;
             automaticFirmware = settings.AutoFirmware;
             scenes.AddRange(settings.Scenes ?? []);
@@ -72,6 +75,7 @@ public partial class MainWindow
         UpdateCount();
         ResetSelection();
         RenderScenes();
+        RenderDeviceActivity();
         StartFirmwareMonitor();
         Loaded += async (_, _) =>
         {
@@ -91,7 +95,7 @@ public partial class MainWindow
 
     private void WriteWorkspace(string? server, string? secret, string? grant) =>
         store.Save(new(devices.Select(d => d.Snapshot()).ToArray(), server, secret, automaticRefresh, scenes.ToArray(),
-            automaticFirmware, grant, hiddenCloud.ToArray(), nativeBackups));
+            automaticFirmware, grant, hiddenCloud.ToArray(), nativeBackups, activity.Snapshot()));
 
     private bool MatchesFilter(object item)
     {
@@ -439,7 +443,6 @@ public partial class MainWindow
 
     private async void RefreshSelectedAutomatically(object? sender, EventArgs e)
     {
-        if (!IsActive) return;
         await RefreshAvailabilityAsync();
         if (!automaticRefresh || busy || activeFirmwareCheck is not null || !IsActive || WorkspaceTabs.SelectedItem == CloudTab ||
             WorkspaceTabs.SelectedItem == ScenesTab || WorkspaceTabs.SelectedItem == SetupTab ||

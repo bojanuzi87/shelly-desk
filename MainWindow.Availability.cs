@@ -1,6 +1,7 @@
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace ShellyDesk;
 
@@ -44,7 +45,19 @@ public partial class MainWindow
         async Task CheckLanAsync()
         {
             foreach (var group in saved.Where(d => !d.IsCloud && !d.IsBluetooth).Chunk(8))
-                await Task.WhenAll(group.Select(ProbeAsync));
+                await Task.WhenAll(group.Select(async device =>
+                {
+                    await ProbeAsync(device);
+                    if (check.IsCancellationRequested || !devices.Contains(device) || device.Online != true ||
+                        device.Info is null || (device.Info.Locked && device.Credential is null)) return;
+                    try
+                    {
+                        if (await device.ReadActivityStatusAsync(check.Token) is JsonObject status &&
+                            !check.IsCancellationRequested && devices.Contains(device))
+                            ObserveRelayActivity(device, status);
+                    }
+                    catch (Exception ex) when (CanLoseConnection(ex)) { }
+                }));
         }
 
         async Task CheckBluetoothAsync()

@@ -34,8 +34,31 @@ internal sealed record ScheduleOccurrence(string DeviceKey, string DeviceName, i
             if (!days.Contains(RelaySchedule.DayCodes[((int)date.DayOfWeek + 6) % 7])) continue;
             var local = date.ToDateTime(time);
             if (zone.IsInvalidTime(local)) continue;
-            var instant = new DateTimeOffset(local, zone.GetUtcOffset(local)).ToUniversalTime();
+            var offset = zone.IsAmbiguousTime(local) ? zone.GetAmbiguousTimeOffsets(local).Max() : zone.GetUtcOffset(local);
+            var instant = new DateTimeOffset(local, offset).ToUniversalTime();
             if (instant >= from && instant < until) yield return instant;
         }
+    }
+}
+
+internal static class ScheduleConflicts
+{
+    public static string? Reason(RelaySchedule candidate, RelaySchedule existing)
+    {
+        var proposed = Actions(candidate);
+        var scheduled = Actions(existing);
+        if ((proposed.Firmware && scheduled.RelayIds.Count > 0) || (scheduled.Firmware && proposed.RelayIds.Count > 0))
+            return "Ažuriranje firmvera i promena releja u isto vreme.";
+        if (proposed.Firmware && scheduled.Firmware)
+            return "Dva ažuriranja firmvera u isto vreme.";
+        return proposed.RelayIds.Overlaps(scheduled.RelayIds) ? "Dve radnje za isti relej u isto vreme." : null;
+    }
+
+    private static (bool Firmware, HashSet<int> RelayIds) Actions(RelaySchedule job)
+    {
+        var firmware = job.Calls.Any(call => string.Equals(call.Str("method"), "Shelly.Update", StringComparison.OrdinalIgnoreCase));
+        var ids = job.Calls.Where(call => RelaySchedule.RelayAction(call) is not null)
+            .Select(call => call.At("params").Number("id")).OfType<double>().Select(id => (int)id).ToHashSet();
+        return (firmware, ids);
     }
 }

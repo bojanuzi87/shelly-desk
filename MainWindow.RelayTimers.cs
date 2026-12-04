@@ -497,6 +497,14 @@ public partial class MainWindow
         }
         await RunRelayOperationAsync(Lang.T("Čuvam raspored na uređaju…"), async (device, id, token) =>
         {
+            if (enabled)
+            {
+                var proposedCalls = legacySchedules
+                    ? new JsonArray(new JsonObject { ["method"] = "Switch.Set", ["params"] = new JsonObject { ["id"] = id, ["on"] = action == "on" } })
+                    : calls ?? previous?.Calls ?? [];
+                if (!await ConfirmScheduleConflictsAsync(device, id, new(previous?.Id ?? -1, true, time, proposedCalls, null), token))
+                    return;
+            }
             int? savedId = previous?.Id;
             string? legacyRule = null;
             if (legacySchedules)
@@ -528,6 +536,8 @@ public partial class MainWindow
         var enabled = legacySchedules ? loadedRelaySettings?.LegacyScheduleEnabled != true : job?.Enabled != true;
         await RunRelayOperationAsync(Lang.T("Menjam aktivnost rasporeda…"), async (device, id, token) =>
         {
+            if (enabled && !legacySchedules && job is not null && !await ConfirmScheduleConflictsAsync(device, id, job, token))
+                return;
             await device.SetScheduleEnabledAsync(id, job, enabled, token);
             if (legacySchedules) loadedRelaySettings = await device.ReadRelaySettingsAsync(id, token);
             await RefreshRelaySchedulesAsync(device, id, job?.Id, token);
