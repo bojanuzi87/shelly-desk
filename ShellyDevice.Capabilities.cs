@@ -7,7 +7,12 @@ namespace ShellyDesk;
 
 internal sealed record PhysicalInputSettings(string? Type, int? RelayId, string? RelayMode)
 {
+    public string? PowerOn { get; init; }
+
     public static bool IsDigital(string? type) => type is "switch" or "button";
+
+    public static bool CanMatchInputOnPowerOn(string type, string? mode) =>
+        type == "switch" && mode is not ("detached" or "flip");
 
     public static bool AllowsMode(string type, string mode) => mode switch
     {
@@ -102,14 +107,15 @@ internal sealed partial class ShellyDevice
                 var bound = relay.Number("input_id") is double configuredInput ? configuredInput == id
                     : inputs is { Count: > 0 } ? inputs.Count == 1 && inputs[0] is JsonValue input &&
                         input.TryGetValue<int>(out var inputId) && inputId == id : relayId == id;
-                if (bound && relay.Str("in_mode") is { } mode) return new(type, relayId, mode);
+                if (bound && relay.Str("in_mode") is { } mode)
+                    return new(type, relayId, mode) { PowerOn = relay.Str("initial_state") };
             }
         }
         return new(type, null, null);
     }
 
     public async Task<PhysicalInputSettings> SavePhysicalInputAsync(int id, IReadOnlyList<int> relays,
-        PhysicalInputSettings original, string type, string? mode, CancellationToken token)
+        PhysicalInputSettings original, string type, string? mode, CancellationToken token, string? powerOn = null)
     {
         var current = await ReadPhysicalInputAsync(id, relays, token);
         if (current != original)
@@ -121,23 +127,42 @@ internal sealed partial class ShellyDevice
             (changeType && !CanEditInputType) || (changeMode && (!canSetMode || !PhysicalInputSettings.AllowsMode(type, mode!))))
             throw new DeskInputException(Lang.T("Izaberi podržani tip i način rada ulaza."));
 
-        // The relay cannot stay in a mode incompatible with the new input type during the change.
+        var canMatchInput = PhysicalInputSettings.CanMatchInputOnPowerOn(type, mode ?? current.RelayMode);
+        var replacePowerOn = (changeType || changeMode) && current.PowerOn == "match_input" && !canMatchInput;
+        var newPowerOn = powerOn != current.PowerOn ? powerOn : null;
+        if ((replacePowerOn && newPowerOn is null) ||
+            (newPowerOn is not null && (!canSetMode || current.PowerOn is null ||
+                (newPowerOn is not ("off" or "on" or "restore_last") && !(newPowerOn == "match_input" && canMatchInput)))))
+            throw new DeskInputException(Lang.T("Izaberi stanje releja posle povratka struje za ovaj režim ulaza."));
         var detach = changeType && current.RelayMode is { } oldMode && !PhysicalInputSettings.AllowsMode(type, oldMode);
         if (detach && (!canSetMode || !changeMode))
             throw new DeskInputException(Lang.T("Izaberi način rada releja koji odgovara novom tipu ulaza."));
-        if (detach) await SetPhysicalRelayModeAsync(current.RelayId!.Value, "detached", token);
+        // The transition to a new input type may require moving the relay to a compatible mode first.
+        var earlyPowerOn = changeType && current.PowerOn == "match_input" && (detach || replacePowerOn);
+        if (earlyPowerOn && newPowerOn is null)
+            throw new DeskInputException(Lang.T("Izaberi stanje releja posle povratka struje za ovaj režim ulaza."));
+        if (detach || earlyPowerOn)
+            await SetPhysicalRelayConfigAsync(current.RelayId!.Value, detach ? "detached" : null, earlyPowerOn ? newPowerOn : null, token);
         if (changeType)
             ObserveInputRestart(await RpcAsync("Input.SetConfig", new { id, config = new { type } }, token));
-        if (canSetMode && mode is not null && (changeType || changeMode))
-            await SetPhysicalRelayModeAsync(current.RelayId!.Value, mode, token);
+        var finalMode = canSetMode && (changeType || changeMode) ? mode : null;
+        var finalPowerOn = earlyPowerOn ? null : newPowerOn;
+        if (finalMode is not null || finalPowerOn is not null)
+            await SetPhysicalRelayConfigAsync(current.RelayId!.Value, finalMode, finalPowerOn, token);
         var verified = await ReadPhysicalInputAsync(id, relays, token);
-        if (verified.Type != type || (mode is not null && verified.RelayMode != mode))
+        if (verified.Type != type || (mode is not null && verified.RelayMode != mode) ||
+            (newPowerOn is not null && verified.PowerOn != newPowerOn))
             throw new DeskOperationException(Lang.T("Uređaj još nije potvrdio sva podešavanja ulaza."));
         return verified;
     }
 
-    private async Task SetPhysicalRelayModeAsync(int id, string mode, CancellationToken token) =>
-        ObserveInputRestart(await RpcAsync("Switch.SetConfig", new { id, config = new { in_mode = mode } }, token));
+    private async Task SetPhysicalRelayConfigAsync(int id, string? mode, string? powerOn, CancellationToken token)
+    {
+        var changes = new JsonObject();
+        if (mode is not null) changes["in_mode"] = mode;
+        if (powerOn is not null) changes["initial_state"] = powerOn;
+        ObserveInputRestart(await RpcAsync("Switch.SetConfig", new { id, config = changes }, token));
+    }
 
     private void ObserveInputRestart(JsonNode? response)
     {

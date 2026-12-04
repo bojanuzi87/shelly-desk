@@ -2438,6 +2438,8 @@
   "Podešavanja ulaza su promenjena. Osveži ih i pokušaj ponovo.": ["The input settings changed. Refresh and try again.", "Die Eingangseinstellungen wurden geändert. Aktualisieren und erneut versuchen."],
   "Izaberi podržani tip i način rada ulaza.": ["Choose a supported input type and mode.", "Einen unterstützten Eingangstyp und Modus auswählen."],
   "Izaberi način rada releja koji odgovara novom tipu ulaza.": ["Choose a relay mode that matches the new input type.", "Einen Relaismodus auswählen, der zum neuen Eingangstyp passt."],
+  "Izaberi stanje releja posle povratka struje za ovaj režim ulaza.": ["Choose the relay state after power returns for this input mode.", "Wähle für diesen Eingangsmodus den Relaiszustand nach der Stromrückkehr."],
+  "Ovaj režim ulaza ne podržava praćenje položaja prekidača posle povratka struje.": ["This input mode cannot follow the switch position when power returns.", "Dieser Eingangsmodus kann nach der Stromrückkehr der Schalterstellung nicht folgen."],
   "Uređaj još nije potvrdio sva podešavanja ulaza.": ["The device has yet to confirm all input settings.", "Das Gerät hat noch nicht alle Eingangseinstellungen bestätigt."],
   "Uređaj nije potvrdio izmenu ulaza.": ["The device did not confirm the input change.", "Das Gerät hat die Eingangsänderung nicht bestätigt."],
   "Čuvam podešavanja ulaza…": ["Saving input settings…", "Eingangseinstellungen werden gespeichert…"],

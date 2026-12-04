@@ -63,6 +63,7 @@ public partial class MainWindow
         PhysicalInputHint.Text = settings is not null && !digital
             ? Lang.T("Ovaj ulaz nema podešavanje digitalnog prekidača ili tastera.") : "";
         if (settings is null || !digital) return;
+        PhysicalInputPowerOn.SelectedIndex = -1;
         var editable = Selected?.CanEditInputType == true;
         PhysicalInputType.IsEnabled = editable;
         renderingInputs = true;
@@ -102,11 +103,50 @@ public partial class MainWindow
         if (settings.RelayMode is { } mode && modes.All(choice => choice.Value != mode) &&
             (type == settings.Type || PhysicalInputSettings.AllowsMode(type, mode)))
             modes.Add(new(mode, Lang.F($"Trenutno · {mode}")));
+        renderingInputs = true;
         PhysicalRelayMode.ItemsSource = modes;
         PhysicalRelayMode.SelectedValue = modes.Any(choice => choice.Value == previous) ? previous : null;
+        renderingInputs = false;
+        UpdatePhysicalInputPowerOn();
         SavePhysicalInputButton.IsEnabled = Selected?.CanEditInputType == true || canSetMode;
         PhysicalInputHint.Text = settings.RelayId is int relay
             ? Lang.F($"Povezani relej · {relay + 1}") : "";
+    }
+
+    private void PhysicalRelayModeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!renderingInputs) UpdatePhysicalInputPowerOn();
+    }
+
+    private void UpdatePhysicalInputPowerOn()
+    {
+        if (PhysicalInputPowerOnFields is null || inputSettings is not { } settings ||
+            PhysicalInputType.SelectedValue is not string type) return;
+        var available = settings.RelayId.HasValue && settings.PowerOn is not null;
+        PhysicalInputPowerOnFields.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+        if (!available) return;
+
+        var mode = PhysicalRelayMode.SelectedValue as string;
+        var canMatchInput = PhysicalInputSettings.CanMatchInputOnPowerOn(type, mode ?? settings.RelayMode);
+        var editable = Selected?.CanUseRpc("Switch.SetConfig") == true;
+        var choices = new List<TimerChoice>
+        {
+            new("restore_last", Lang.T("Vrati prethodno stanje")),
+            new("off", Lang.T("Isključen")),
+            new("on", Lang.T("Uključen"))
+        };
+        var current = settings.PowerOn!;
+        if (canMatchInput || (!editable && current == "match_input"))
+            choices.Add(new("match_input", Lang.T("Prati fizički ulaz")));
+        if (current != "match_input" && choices.All(choice => choice.Value != current))
+            choices.Add(new(current, Lang.F($"Trenutno · {current}")));
+        var previous = PhysicalInputPowerOn.SelectedValue as string;
+        var preferred = choices.Any(choice => choice.Value == previous) ? previous : current;
+        PhysicalInputPowerOn.ItemsSource = choices;
+        PhysicalInputPowerOn.SelectedValue = choices.Any(choice => choice.Value == preferred) ? preferred : null;
+        PhysicalInputPowerOn.IsEnabled = editable;
+        PhysicalInputPowerOnHint.Visibility = editable && !canMatchInput && current == "match_input"
+            ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void SavePhysicalInput(object sender, RoutedEventArgs e)
@@ -114,22 +154,33 @@ public partial class MainWindow
         if (Selected is not { CanReadInputSettings: true } device || PhysicalInputChannel.SelectedItem is not Channel input ||
             inputSettings is not { } original || PhysicalInputType.SelectedValue is not string type) return;
         var mode = PhysicalRelayMode.SelectedValue as string;
+        var powerOn = PhysicalInputPowerOnFields.Visibility == Visibility.Visible ? PhysicalInputPowerOn.SelectedValue as string : null;
         if (PhysicalRelayMode.IsEnabled && mode is null)
         {
             SetStatus(Lang.T("Izaberi način rada releja koji odgovara novom tipu ulaza."), true);
+            return;
+        }
+        if (PhysicalInputPowerOnFields.Visibility == Visibility.Visible && powerOn is null)
+        {
+            SetStatus(Lang.T("Izaberi stanje releja posle povratka struje za ovaj režim ulaza."), true);
             return;
         }
         await RunAsync(Lang.T("Čuvam podešavanja ulaza…"), token => WithLoginAsync(device, async () =>
         {
             try
             {
-                var saved = await device.SavePhysicalInputAsync(input.Id, inputRelayIds, original, type, mode, token);
+                var saved = await device.SavePhysicalInputAsync(input.Id, inputRelayIds, original, type, mode, token, powerOn);
                 RenderPhysicalInput(saved);
                 SetStatus(device.RestartRequired == true
                     ? Lang.T("Podešavanja ulaza su sačuvana. Uređaj traži ponovno pokretanje.")
                     : Lang.T("Podešavanja ulaza su sačuvana."));
             }
-            catch { RenderPhysicalInput(null); throw; }
+            catch (Exception ex) when (ex is not LoginException && !token.IsCancellationRequested)
+            {
+                try { RenderPhysicalInput(await device.ReadPhysicalInputAsync(input.Id, inputRelayIds, token)); }
+                catch (Exception readError) when (CanLoseConnection(readError)) { RenderPhysicalInput(null); }
+                throw;
+            }
             finally
             {
                 RenderIdentity(device);

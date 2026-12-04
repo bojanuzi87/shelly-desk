@@ -688,9 +688,17 @@
                                             </StackPanel>
                                             <StackPanel x:Name="PhysicalRelayFields" Margin="0,0,0,10">
                                                 <Label Content="{local:Ui 'Način rada releja'}" Target="{Binding ElementName=PhysicalRelayMode}" Padding="0,0,0,5"/>
-                                                <ComboBox x:Name="PhysicalRelayMode" DisplayMemberPath="Label" SelectedValuePath="Value" MinWidth="260"/>
+                                                <ComboBox x:Name="PhysicalRelayMode" DisplayMemberPath="Label" SelectedValuePath="Value" MinWidth="260"
+                                                          SelectionChanged="PhysicalRelayModeChanged"/>
                                             </StackPanel>
                                         </WrapPanel>
+                                        <StackPanel x:Name="PhysicalInputPowerOnFields" Visibility="Collapsed" Margin="0,0,0,12">
+                                            <Label Content="{local:Ui 'Posle povratka struje'}" Target="{Binding ElementName=PhysicalInputPowerOn}" Padding="0,0,0,5"/>
+                                            <TextBlock x:Name="PhysicalInputPowerOnHint" Text="{local:Ui 'Ovaj režim ulaza ne podržava praćenje položaja prekidača posle povratka struje.'}"
+                                                       Visibility="Collapsed" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
+                                            <ComboBox x:Name="PhysicalInputPowerOn" DisplayMemberPath="Label" SelectedValuePath="Value" MinWidth="210"
+                                                      HorizontalAlignment="Left"/>
+                                        </StackPanel>
                                         <Button x:Name="SavePhysicalInputButton" Content="{local:Ui 'Sačuvaj'}" Style="{StaticResource Primary}"
                                                 Click="SavePhysicalInput" HorizontalAlignment="Left"/>
                                     </StackPanel>
