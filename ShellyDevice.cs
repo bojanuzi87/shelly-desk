@@ -54,6 +54,21 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
             ? endpoint.Host : Lang.T("IPv4 adresa nije dostupna"));
     public Uri? LocalWebAddress => IsCloud || IsBluetooth ? null :
         NormalizeAddress(LanIp ?? Address) is { HostNameType: not UriHostNameType.IPv6 } endpoint ? endpoint : null;
+    internal bool NeedsIpv4Recovery => !IsCloud && !IsBluetooth &&
+        NormalizeAddress(Address).HostNameType == UriHostNameType.IPv6;
+
+    internal Uri? RememberedLanHostname
+    {
+        get
+        {
+            var name = (hostName ?? Info?.Id)?.TrimEnd('.');
+            if (string.IsNullOrEmpty(name) || !name.StartsWith("shelly", StringComparison.OrdinalIgnoreCase) ||
+                Uri.CheckHostName(name) != UriHostNameType.Dns) return null;
+            if (!name.Contains('.')) name += ".local";
+            if (!name.EndsWith(".local", StringComparison.OrdinalIgnoreCase)) return null;
+            return new UriBuilder(NormalizeAddress(Address)) { Host = name }.Uri;
+        }
+    }
     public string? LanIp { get; private set; }
     public string TransportKey => IsCloud ? "cloud" : IsBluetooth ? "bluetooth" : "lan";
     public string ConnectionGroup => IsCloud ? "Cloud" : IsBluetooth ? "Bluetooth" : Lang.T("Lokalna mreža");
@@ -210,6 +225,20 @@ internal sealed partial class ShellyDevice(string address, string? bluetoothName
         LanIp = discovered.LanIp ?? LanIp;
         CloudEnabled = discovered.CloudEnabled ?? CloudEnabled;
         SetInfo(latest);
+    }
+
+    internal bool TryRecoverLanAddress(ShellyDevice discovered)
+    {
+        if (IsCloud || IsBluetooth || discovered.IsCloud || discovered.IsBluetooth || discovered.NeedsIpv4Recovery ||
+            discovered.Online != true || Info is not { Mac: { Length: > 0 } mac } ||
+            discovered.Info is not { Mac: { Length: > 0 } candidateMac } ||
+            !string.Equals(mac.Replace(":", "").Replace("-", ""), candidateMac.Replace(":", "").Replace("-", ""),
+                StringComparison.OrdinalIgnoreCase)) return false;
+        Address = discovered.Address;
+        LanIp = Ipv4Address(discovered.LanIp) ?? Ipv4Address(NormalizeIpv4Endpoint(Address).Host);
+        ApplyDiscoveryInfo(discovered);
+        Online = true;
+        return true;
     }
 
     private static string? CleanName(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

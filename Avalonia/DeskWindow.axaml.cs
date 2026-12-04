@@ -324,6 +324,7 @@ public sealed partial class DeskWindow : Window
 
     private async Task ReadDevice(ShellyDevice device, CancellationToken token, bool identify, bool reportStatus = true)
     {
+        if (device.NeedsIpv4Recovery) await RequireLanIpv4(device, token);
         var oldChannels = device.Channels(samples.GetValueOrDefault(device));
         if (identify && !device.IsCloud)
         {
@@ -413,6 +414,7 @@ public sealed partial class DeskWindow : Window
             (string.Equals(item.Address, candidate.Address, StringComparison.OrdinalIgnoreCase) ||
              (candidate.Info is { } info && string.Equals(info.Mac, item.Info?.Mac, StringComparison.OrdinalIgnoreCase))));
         if (existing is null) { devices.Add(candidate); return candidate; }
+        if (existing.NeedsIpv4Recovery && existing.TryRecoverLanAddress(candidate)) return existing;
         if (existing.Address == candidate.Address)
         {
             existing.ApplyDiscoveryInfo(candidate);

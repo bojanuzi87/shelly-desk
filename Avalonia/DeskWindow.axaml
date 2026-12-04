@@ -10,7 +10,7 @@
         <StackPanel Grid.Row="1" x:Name="Rail" Spacing="8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
         <Button Grid.Row="2" x:Name="AppUpdateCommand" Classes="rail" HorizontalAlignment="Center" VerticalAlignment="Center"
                 Click="CheckAppUpdate" ToolTip.Tip="{loc:Ui 'Ažuriranje programa'}" AutomationProperties.Name="{loc:Ui 'Ažuriranje programa'}">
-          <PathIcon Width="22" Height="22"
+          <PathIcon x:Name="AppUpdateGlyph" Width="22" Height="22"
                     Data="M18,6 A8,8 0 0 0 4,12 H2 A10,10 0 0 1 19.5,4.5 L22,2 V9 H15 Z M6,18 A8,8 0 0 0 20,12 H22 A10,10 0 0 1 4.5,19.5 L2,22 V15 H9 Z"/>
         </Button>
         <Button Grid.Row="3" Classes="rail" HorizontalAlignment="Center" VerticalAlignment="Center" Click="ShowAbout"

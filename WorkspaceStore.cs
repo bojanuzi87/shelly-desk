@@ -14,7 +14,7 @@ internal sealed record DeskSettings(
     SavedDevice[] Devices, string? CloudServer = null, string? CloudSecret = null,
     bool AutoRefresh = true, SavedScene[]? Scenes = null, bool AutoFirmware = true,
     string? CloudGrant = null, string[]? HiddenCloudDevices = null, Dictionary<string, SavedNativeBackup>? NativeBackups = null,
-    SavedActivity? Activity = null, string[]? DeviceAlerts = null);
+    SavedActivity? Activity = null, string[]? DeviceAlerts = null, bool AutoRefreshInitialized = false);
 
 internal sealed class WorkspaceStore(string directory)
 {
@@ -23,9 +23,11 @@ internal sealed class WorkspaceStore(string directory)
     public static WorkspaceStore ForCurrentUser() => new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk"));
 
-    public DeskSettings Load() => File.Exists(file)
-        ? JsonSerializer.Deserialize<DeskSettings>(File.ReadAllText(file)) ?? new([])
-        : new([]);
+    public DeskSettings Load()
+    {
+        var saved = File.Exists(file) ? JsonSerializer.Deserialize<DeskSettings>(File.ReadAllText(file)) ?? new([]) : new([]);
+        return saved.AutoRefreshInitialized ? saved : saved with { AutoRefresh = true, AutoRefreshInitialized = true };
+    }
 
     public void Save(DeskSettings state) => Write(file, state);
 

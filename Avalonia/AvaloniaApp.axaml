@@ -77,6 +77,15 @@
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="Background" Value="#376FD6"/>
     </Style>
+    <Style Selector="PathIcon.update-available">
+      <Style.Animations>
+        <Animation Duration="0:0:1.6" IterationCount="Infinite">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+          <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.35"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
     <Style Selector="Button.rail:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#406598"/>
       <Setter Property="Foreground" Value="White"/>

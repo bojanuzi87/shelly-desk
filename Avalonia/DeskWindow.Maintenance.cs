@@ -21,12 +21,19 @@ public sealed partial class DeskWindow
                 var before = target.Online;
                 try
                 {
-                    var identity = await target.IdentifyAsync(token, probe: true);
-                    target.Online = true;
-                    activity.ObserveFirmware(target.SceneKey, target.Name, identity.Firmware, DateTimeOffset.UtcNow);
-                    if ((saved.AutoRefresh || before == false || HasDeviceAlerts(target) || HasPowerMeter(target) ||
-                         (page == "home" && target.Favorite)) && (target.Info?.Locked != true || target.Credential is not null))
-                        await ReadDevice(target, token, false, false);
+                    if (target.NeedsIpv4Recovery && !await TryRecoverLanIpv4(target, token, automatic: true))
+                    {
+                        target.Online = false;
+                    }
+                    else
+                    {
+                        var identity = await target.IdentifyAsync(token, probe: true);
+                        target.Online = true;
+                        activity.ObserveFirmware(target.SceneKey, target.Name, identity.Firmware, DateTimeOffset.UtcNow);
+                        if ((saved.AutoRefresh || before == false || HasDeviceAlerts(target) || HasPowerMeter(target) ||
+                             (page == "home" && target.Favorite)) && (target.Info?.Locked != true || target.Credential is not null))
+                            await ReadDevice(target, token, false, false);
+                    }
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested)
                 {

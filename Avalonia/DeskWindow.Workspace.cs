@@ -19,7 +19,10 @@ public sealed partial class DeskWindow
         settings.Children.Add(TimerRow(Lang.T("Automatska provera firmvera"), firmware, new TextBox { IsVisible = false }));
         settings.Children.Add(Button(Lang.T("Sačuvaj"), () => _ = Run(_ =>
         {
-            saved = saved with { AutoRefresh = refresh.IsChecked == true, AutoFirmware = firmware.IsChecked == true };
+            saved = saved with
+            {
+                AutoRefresh = refresh.IsChecked == true, AutoRefreshInitialized = true, AutoFirmware = firmware.IsChecked == true
+            };
             firmwareChecks.Clear();
             Save();
             Status(Lang.T("Podešavanja su sačuvana."));

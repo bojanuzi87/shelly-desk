@@ -2606,5 +2606,9 @@
   "Windows nije prihvatio probno obaveštenje.": ["Windows did not accept the test notification.", "Windows hat die Testbenachrichtigung nicht angenommen."],
   "HTTP komanda": ["HTTP command", "HTTP-Befehl"],
   "IPv4 adresa nije dostupna": ["IPv4 address unavailable", "IPv4-Adresse nicht verfügbar"],
-  "IPv6 je isključen u Shelly Desk-u. Unesi IPv4 adresu ili naziv uređaja.": ["IPv6 is disabled in Shelly Desk. Enter an IPv4 address or a device hostname.", "IPv6 ist in Shelly Desk deaktiviert. Gib eine IPv4-Adresse oder einen Gerätenamen ein."]
+  "IPv6 je isključen u Shelly Desk-u. Unesi IPv4 adresu ili naziv uređaja.": ["IPv6 is disabled in Shelly Desk. Enter an IPv4 address or a device hostname.", "IPv6 ist in Shelly Desk deaktiviert. Gib eine IPv4-Adresse oder einen Gerätenamen ein."],
+  "Tražim IPv4 adresu ovog uređaja…": ["Looking up this device’s IPv4 address…", "IPv4-Adresse dieses Geräts wird gesucht…"],
+  "Tražim Wi‑Fi mreže…": ["Scanning for Wi‑Fi networks…", "WLAN-Netze werden gesucht…"],
+  "Shelly nije pronađen preko IPv4. Računar i uređaj moraju biti na istoj lokalnoj mreži. Ako znaš IPv4 adresu uređaja, dodaj je ručno.": ["The Shelly device could not be reached over IPv4. The computer and the device must be on the same local network. If you know the device’s IPv4 address, add it manually.", "Das Shelly-Gerät war über IPv4 nicht erreichbar. Rechner und Gerät müssen sich im selben lokalen Netzwerk befinden. Wenn die IPv4-Adresse bekannt ist, füge sie manuell hinzu."],
+  "Dostupna je nova verzija {0}.": ["Version {0} is available.", "Version {0} ist verfügbar."]
 }

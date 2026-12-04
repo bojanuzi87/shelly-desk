@@ -62,9 +62,13 @@ public sealed partial class DeskWindow
             var release = await AppUpdates.FindLatestAsync(lifetime.Token);
             if (release is null)
             {
+                AppUpdateGlyph.Classes.Remove("update-available");
+                ToolTip.SetTip(AppUpdateCommand, Lang.T("Ažuriranje programa"));
                 if (requested) Status(Lang.F($"Već koristiš poslednju verziju Shelly Desk-a ({AppUpdates.InstalledVersion.ToString(3)})."));
                 return;
             }
+            AppUpdateGlyph.Classes.Add("update-available");
+            ToolTip.SetTip(AppUpdateCommand, Lang.F($"Dostupna je nova verzija {release.Version}."));
 
             IProgress<int> progress = new Progress<int>(value =>
             {
