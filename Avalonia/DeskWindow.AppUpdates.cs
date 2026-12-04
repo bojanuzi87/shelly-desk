@@ -8,7 +8,7 @@ public sealed partial class DeskWindow
     private static readonly TimeSpan AppUpdateInterval = TimeSpan.FromHours(6);
     private DateTimeOffset nextAppUpdate = DateTimeOffset.MaxValue;
     private PreparedAppUpdate? preparedAppUpdate;
-    private bool checkingAppUpdate, manualAppUpdate;
+    private bool checkingAppUpdate, restartWhenIdle, installOnExit, applyingAppUpdate;
 
     private void StartAppUpdateChecks()
     {
@@ -26,8 +26,7 @@ public sealed partial class DeskWindow
         if (lifetime.IsCancellationRequested || busy || OwnedWindows.Any(window => window.IsVisible)) return;
         if (preparedAppUpdate is { } update)
         {
-            if (manualAppUpdate || (page == "device" && !Search.IsFocused && !NewAddress.IsFocused))
-                RestartForAppUpdate(update);
+            if (restartWhenIdle) RestartForAppUpdate(update);
         }
         else if (!demo && DateTimeOffset.UtcNow >= nextAppUpdate)
             _ = UpdateApplication(false);
@@ -40,9 +39,14 @@ public sealed partial class DeskWindow
             Status(Lang.T("Ažuriranje je dostupno iz objavljenog Shelly Desk paketa."), true);
             return;
         }
-        manualAppUpdate = true;
-        await UpdateApplication(true);
-        PollAppUpdates();
+        if (checkingAppUpdate)
+        {
+            Status(Lang.T("Provera ili preuzimanje ažuriranja je u toku."));
+            return;
+        }
+        if (preparedAppUpdate is null) await UpdateApplication(true);
+        if (preparedAppUpdate is { } update && !lifetime.IsCancellationRequested)
+            await ShowAppUpdateOptions(update);
     }
 
     private async Task UpdateApplication(bool requested)
@@ -57,8 +61,7 @@ public sealed partial class DeskWindow
             var release = await AppUpdates.FindLatestAsync(lifetime.Token);
             if (release is null)
             {
-                if (requested || manualAppUpdate)
-                    Status(Lang.F($"Već koristiš poslednju verziju Shelly Desk-a ({AppUpdates.InstalledVersion.ToString(3)})."));
+                if (requested) Status(Lang.F($"Već koristiš poslednju verziju Shelly Desk-a ({AppUpdates.InstalledVersion.ToString(3)})."));
                 return;
             }
 
@@ -68,23 +71,74 @@ public sealed partial class DeskWindow
                     Status(Lang.F($"Preuzimam Shelly Desk {release.Version} · {value}%"));
             });
             preparedAppUpdate = await AppUpdates.PrepareAsync(release, progress.Report, lifetime.Token);
-            if (page != "device" && !manualAppUpdate)
-                Status(Lang.T("Nova verzija je spremna. Ažuriranje će krenuti kada otvoriš Pregled."));
+            Status(Lang.F($"Shelly Desk {release.Version} je spreman. Otvori Ažuriranje programa."));
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception ex)
         {
             nextAppUpdate = DateTimeOffset.UtcNow.AddMinutes(30);
-            if (requested || manualAppUpdate)
-                Status(Lang.F($"Ažuriranje Shelly Desk-a nije uspelo. {DeskErrors.Describe(ex)}"), true);
+            if (requested) ReportUpdateError(ex);
         }
         finally
         {
             checkingAppUpdate = false;
-            if (preparedAppUpdate is null)
+            if (preparedAppUpdate is null) AppUpdateCommand.Classes.Remove("current");
+        }
+    }
+
+    private async Task ShowAppUpdateOptions(PreparedAppUpdate update)
+    {
+        var dialog = new Window
+        {
+            Title = Lang.T("Ažuriranje programa"), Icon = AvaloniaApp.DeskIcon(),
+            Width = 540, CanResize = false, SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var body = new StackPanel { Spacing = 12 };
+        body.Children.Add(Text($"Shelly Desk {update.Version}", 23, "heading"));
+        body.Children.Add(Text(Lang.T("Šta je novo"), 17, "heading"));
+        body.Children.Add(new ScrollViewer
+        {
+            MaxHeight = 260,
+            Content = Text(string.IsNullOrWhiteSpace(update.Notes) ? Lang.T("Ovo izdanje nema opis izmena.") : update.Notes)
+        });
+        if (installOnExit) body.Children.Add(Text(Lang.T("Nova verzija će biti spremna pri sledećem pokretanju."), 13, "muted"));
+        var actions = Row();
+        actions.Children.Add(Button(Lang.T("Ponovo pokreni sada"), () => dialog.Close(1), "primary"));
+        actions.Children.Add(Button(Lang.T("Instaliraj pri zatvaranju"), () => dialog.Close(2)));
+        actions.Children.Add(Button(Lang.T("Zatvori"), () => dialog.Close(0), "quiet"));
+        body.Children.Add(actions);
+        dialog.Content = new Border { Classes = { "card" }, Child = body };
+        var choice = await dialog.ShowDialog<int>(this);
+        if (choice == 1)
+        {
+            restartWhenIdle = true;
+            installOnExit = false;
+            PollAppUpdates();
+        }
+        else if (choice == 2)
+        {
+            restartWhenIdle = false;
+            installOnExit = true;
+            Status(Lang.T("Nova verzija će biti spremna pri sledećem pokretanju."));
+        }
+    }
+
+    private void InstallAppUpdateOnClose(object? sender, WindowClosingEventArgs e)
+    {
+        if (!e.Cancel && installOnExit && !applyingAppUpdate && preparedAppUpdate is { } update)
+        {
+            try
             {
-                AppUpdateCommand.Classes.Remove("current");
-                manualAppUpdate = false;
+                Save();
+                AppUpdates.StartPreparedUpdate(update, demo, reopen: false);
+                applyingAppUpdate = true;
+            }
+            catch (Exception ex)
+            {
+                e.Cancel = true;
+                installOnExit = false;
+                ReportUpdateError(ex);
             }
         }
     }
@@ -94,16 +148,17 @@ public sealed partial class DeskWindow
         try
         {
             Save();
-            AppUpdates.StartPreparedUpdate(update, demo);
+            AppUpdates.StartPreparedUpdate(update, demo, reopen: true);
+            applyingAppUpdate = true;
             Close();
         }
         catch (Exception ex)
         {
-            nextAppUpdate = DateTimeOffset.UtcNow.AddMinutes(30);
-            preparedAppUpdate = null;
-            manualAppUpdate = false;
-            AppUpdateCommand.Classes.Remove("current");
-            Status(Lang.F($"Ažuriranje Shelly Desk-a nije uspelo. {DeskErrors.Describe(ex)}"), true);
+            restartWhenIdle = false;
+            ReportUpdateError(ex);
         }
     }
+
+    private void ReportUpdateError(Exception ex) =>
+        Status(Lang.F($"Ažuriranje Shelly Desk-a nije uspelo. {DeskErrors.Describe(ex)}"), true);
 }

@@ -442,7 +442,7 @@ public sealed partial class DeskWindow
         Status(Lang.F($"Cloud lista je učitana · {count} uređaja."));
     }
 
-    private int ApplyCloudInventory(JsonObject[] list)
+    private int ApplyCloudInventory(JsonObject[] list, bool refreshWorkspace = true)
     {
         var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in list)
@@ -457,12 +457,22 @@ public sealed partial class DeskWindow
             {
                 samples[device] = status;
                 if (selected == device) state = status;
+                ObserveMonitoring(device, status);
             }
         }
         foreach (var device in devices.Where(item => item.IsCloud && !present.Contains(item.Address)))
+        {
             device.Online = false;
+            ObserveMonitoring(device);
+        }
         Save();
-        RefreshWorkspace();
+        if (refreshWorkspace) RefreshWorkspace();
+        else
+        {
+            RefreshList();
+            RenderHomePage();
+            if (page == "device" && selected?.IsCloud == true) RenderPage();
+        }
         return present.Count;
     }
 
@@ -473,23 +483,7 @@ public sealed partial class DeskWindow
         {
             var row = Row();
             row.Children.Add(Text(scene.Name, 15, "heading"));
-            row.Children.Add(Button(Lang.T("Pokreni"), () => _ = Run(async token =>
-            {
-                if (demo) return;
-                var calls = new List<Func<CancellationToken, Task>>();
-                foreach (var step in scene.Steps)
-                {
-                    var device = devices.FirstOrDefault(item => item.TransportKey == step.Transport &&
-                        string.Equals(item.SceneKey, step.DeviceKey, StringComparison.OrdinalIgnoreCase));
-                    if (device is null) throw new DeskOperationException(step.DeviceName);
-                    var channel = device.Channels(await device.StatusAsync(token)).FirstOrDefault(item => item.Kind == step.Kind && item.Id == step.ChannelId);
-                    if (channel is null) throw new DeskOperationException(step.DeviceName);
-                    calls.Add(inner => device.ControlAsync(channel, step.Action, step.Value, inner));
-                }
-                var execution = await SceneExecution.SendAsync(calls, token);
-                Status(execution.Failure is null ? scene.Name : $"{scene.Name} · {execution.Confirmed}/{calls.Count} · {DeskErrors.Describe(execution.Failure)}",
-                    execution.Failure is not null);
-            })));
+            row.Children.Add(Button(Lang.T("Pokreni"), () => _ = Run(token => RunScene(scene, token))));
             row.Children.Add(Button(Lang.T("Izmeni"), () => _ = EditScene(scene)));
             row.Children.Add(Button(Lang.T("Obriši"), () => _ = Run(async _ =>
             {
@@ -501,6 +495,39 @@ public sealed partial class DeskWindow
             panel.Children.Add(row);
         }
         panel.Children.Add(Button(Lang.T("Nova scena"), () => _ = EditScene(null), "primary"));
+    }
+
+    private async Task RunScene(SavedScene scene, CancellationToken token)
+    {
+        var commands = new List<Func<CancellationToken, Task>>();
+        var targets = new HashSet<ShellyDevice>();
+        foreach (var step in scene.Steps)
+        {
+            var device = devices.FirstOrDefault(item => item.TransportKey == step.Transport &&
+                string.Equals(item.SceneKey, step.DeviceKey, StringComparison.OrdinalIgnoreCase));
+            if (device is null) throw new DeskOperationException(step.DeviceName);
+            var report = demo ? samples.GetValueOrDefault(device) : await device.StatusAsync(token);
+            var channel = device.Channels(report).FirstOrDefault(item => item.Kind == step.Kind && item.Id == step.ChannelId);
+            if (channel is null || device.IsOffline) throw new DeskOperationException(step.DeviceName);
+            targets.Add(device);
+            commands.Add(async inner =>
+            {
+                if (!demo) await device.ControlAsync(channel, step.Action, step.Value, inner);
+                else if (samples[device].At($"{channel.Kind}:{channel.Id}") is JsonObject sample)
+                {
+                    if (step.Action is "on" or "off") sample["output"] = step.Action == "on";
+                    else if (step.Action == "level" && channel.LevelParameter is { } level) sample[level] = step.Value;
+                }
+            });
+        }
+        var execution = await SceneExecution.SendAsync(commands, token);
+        if (!demo)
+            foreach (var target in targets)
+                try { await ReadDevice(target, token, false, false); }
+                catch (Exception) when (!token.IsCancellationRequested) { }
+        if (page == "home") RenderHomePage();
+        Status(execution.Failure is null ? scene.Name : $"{scene.Name} · {execution.Confirmed}/{commands.Count} · {DeskErrors.Describe(execution.Failure)}",
+            execution.Failure is not null);
     }
 
     private async Task EditScene(SavedScene? previous)

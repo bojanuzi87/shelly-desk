@@ -44,6 +44,8 @@ public sealed partial class DeskWindow
         var channels = selected?.Channels(state) ?? [];
         const string calendar = "M2,4 H5 V1 H7 V4 H17 V1 H19 V4 H22 V23 H2 Z M4,10 V21 H20 V10 Z M7,13 H11 V17 H7 Z";
         AddPage("device", "Pregled", "M2,3 H22 V18 H13 V21 H17 V23 H7 V21 H11 V18 H2 Z M4,5 V16 H20 V5 Z");
+        if (selected is { } meter && HasPowerMeter(meter))
+            AddPage("power", "Potrošnja", "M2,2 H4 V20 H22 V22 H2 Z M7,12 H10 V18 H7 Z M12,7 H15 V18 H12 Z M17,3 H20 V18 H17 Z");
         if (selected?.CanConfigure == true)
             AddPage("wifi", "Wi‑Fi", "M1,7 A16,16 0 0 1 23,7 L21.5,8.5 A14,14 0 0 0 2.5,8.5 Z M4.5,11 A11,11 0 0 1 19.5,11 L18,12.5 A9,9 0 0 0 6,12.5 Z M8,15 A6,6 0 0 1 16,15 L14.5,16.5 A4,4 0 0 0 9.5,16.5 Z M12,18 A1.5,1.5 0 1 1 11.99,18 Z");
         if (selected?.CanReadInputSettings == true && channels.Any(item => item.Kind == "input"))
@@ -61,6 +63,7 @@ public sealed partial class DeskWindow
             AddPage("diagnostics", "Dijagnostika", "M2,12 H6 L9,5 L13,17 L16,10 H22 V12 H17 L13,22 L9,10 L7,14 H2 Z");
         var sections = new (string Key, string Label, string Icon)[]
         {
+            ("home", "Početna tabla", "M1,10 L12,1 L23,10 H20 V22 H14 V15 H10 V22 H4 V10 Z M6,9 V20 H8 V13 H16 V20 H18 V9 L12,4 Z"),
             ("device", "Uređaji", "M2,2 H10 V10 H2 Z M14,2 H22 V10 H14 Z M2,14 H10 V22 H2 Z M14,14 H22 V22 H14 Z"),
             ("scenes", "Scene", "M12,1 L15,8 L23,12 L15,16 L12,23 L8,16 L1,12 L8,8 Z M12,6 L10,10 L6,12 L10,14 L12,18 L14,14 L18,12 L14,10 Z"),
             ("overview", "Pregled rasporeda", calendar),
@@ -114,7 +117,9 @@ public sealed partial class DeskWindow
         if (busy) return;
         page = next;
         RenderNavigation();
+        RefreshList();
         RenderPage();
+        if (next == "home") _ = RefreshFavourites();
     }
 
     private void RenderPage()
@@ -122,6 +127,8 @@ public sealed partial class DeskWindow
         Surface.Children.Clear();
         switch (page)
         {
+            case "home": RenderHome(); break;
+            case "power": RenderPowerHistory(); break;
             case "wifi": RenderWifi(); break;
             case "input": RenderInputs(); break;
             case "relay": RenderRelaySettings(); break;
@@ -212,6 +219,8 @@ public sealed partial class DeskWindow
                 if (!demo && await Confirm(device.Name, Text(Lang.T("Ponovo pokreni uređaj")), Lang.T("Nastavi")))
                     await WithDeviceLogin(device, async () => { await device.RebootAsync(token); });
             })));
+        if (device.CanControl)
+            AddDeviceAlerts(identity, device);
         identity.Children.Add(Button(Lang.T("Ukloni sa liste"), () => _ = Run(_ => RemoveDevice(device)), "quiet"));
     }
     private async Task RemoveDevice(ShellyDevice device)
@@ -275,6 +284,7 @@ public sealed partial class DeskWindow
                             await ReadDevice(device, token, false);
                             confirmed = device.Channels(samples.GetValueOrDefault(device))
                                 .FirstOrDefault(item => item.Kind == channel.Kind && item.Id == channel.Id)?.On ?? confirmed;
+                            RenderHomePage();
                         }), message: "Šaljem komandu…");
                     }
                     finally { toggle.IsEnabled = !device.IsOffline; }
@@ -312,6 +322,7 @@ public sealed partial class DeskWindow
         {
             await device.ControlAsync(channel, action, value, token);
             await ReadDevice(device, token, false);
+            RenderHomePage();
         }));
     }
 

@@ -6,7 +6,9 @@
 
 Windows aplikacija za upravljanje Shelly uređajima, napravljena u Avalonia UI-ju. Na GitHub stranici [Releases](https://github.com/bojanuzi87/shelly-desk/releases) preuzmite i raspakujte Windows paket x64 ili x86 (32-bitni) i otvorite **ShellyDesk.exe**. Pokretač proverava .NET 10 Runtime pri svakom pokretanju. Ako paket nedostaje, ponudiće preuzimanje sa Microsofta i instalaciju uz vašu potvrdu. Po uspešnoj instalaciji aplikacija se otvara automatski. Za Bluetooth aplikacija koristi ugrađeni Windows PowerShell.
 
-**Ažuriranje programa** proverava nova GitHub izdanja pri pokretanju i dok je aplikacija otvorena. Ikonica iznad **O programu** pokreće proveru odmah. Potvrđena verzija se preuzima, instalira kada je aplikacija slobodna i pokreće automatski. Prvi put raspakujte izdanje 2.0.3 ili novije u folder u koji možete da pišete.
+**Ažuriranje programa** proverava nova GitHub izdanja pri pokretanju i dok je aplikacija otvorena. Ikonica iznad **O programu** pokreće proveru odmah. Kada se provereni paket preuzme, pročitajte opis izmena i izaberite ponovno pokretanje odmah ili instalaciju pri zatvaranju. Prvi put raspakujte izdanje 2.0.3 ili novije u folder u koji možete da pišete.
+
+Na **Početnoj tabli** su omiljeni uređaji i prečice do scena. U kartici uređaja pojedinačno uključite Windows obaveštenja o nedostupnosti, povratku veze i prijavljenim alarmima. Tab **Potrošnja** prikazuje trenutnu snagu i procenu potrošnje na osnovu očitavanja dok je Shelly Desk otvoren.
 
 ### Uređaji
 
@@ -62,7 +64,9 @@ dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o
 
 Shelly Desk is a Windows application for managing Shelly devices, built with Avalonia UI. Download and extract the Windows x64 or x86 (32-bit) package from [Releases](https://github.com/bojanuzi87/shelly-desk/releases) and open **ShellyDesk.exe**. The launcher checks for .NET 10 Runtime every time it starts. If the runtime is missing, it asks for permission to download it from Microsoft and install it. Shelly Desk opens automatically after successful installation. The app uses the Windows PowerShell that comes with Windows for Bluetooth.
 
-**Application update** checks GitHub Releases at startup and while the application is open. The icon above **About** checks immediately. A verified update downloads, installs when the application is idle, and restarts it automatically. Start with version 2.0.3 or later, extracted to a folder you can write to.
+**Application update** checks GitHub Releases at startup and while the application is open. The icon above **About** checks immediately. After a verified package downloads, read its notes and choose Restart now or Install when closing. Start with version 2.0.3 or later, extracted to a folder you can write to.
+
+The **Dashboard** shows favourite devices and scene shortcuts. Enable Windows notifications on individual device cards for reported alarms and changes in availability. **Energy usage** shows current power and estimates energy use from readings collected while Shelly Desk is open.
 
 ### Devices
 
@@ -118,7 +122,9 @@ dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o
 
 Shelly Desk ist eine Windows-Anwendung zur Verwaltung von Shelly-Geräten mit Avalonia UI. Lade das Windows-Paket für x64 oder x86 (32 Bit) unter [Releases](https://github.com/bojanuzi87/shelly-desk/releases) herunter und entpacke es und öffne **ShellyDesk.exe**. Das Startprogramm prüft bei jedem Start, ob .NET 10 Runtime installiert ist. Falls das Paket fehlt, bietet es an, die Laufzeit von Microsoft herunterzuladen und nach deiner Bestätigung zu installieren. Nach erfolgreicher Installation öffnet sich Shelly Desk automatisch. Für Bluetooth nutzt die Anwendung das in Windows enthaltene Windows PowerShell.
 
-Die **Programmaktualisierung** prüft beim Start und während der Nutzung GitHub Releases. Das Symbol über **Über das Programm** startet die Prüfung sofort. Ein geprüftes Update wird heruntergeladen und installiert, sobald die Anwendung frei ist. Danach startet sie automatisch neu. Entpacke zuerst Version 2.0.3 oder neuer in einen beschreibbaren Ordner.
+Die **Programmaktualisierung** prüft beim Start und während der Nutzung GitHub Releases. Das Symbol über **Über das Programm** startet die Prüfung sofort. Nach dem Download eines geprüften Pakets kannst du die Versionshinweise lesen und zwischen einem sofortigen Neustart und der Installation beim Beenden wählen. Entpacke zuerst Version 2.0.3 oder neuer in einen beschreibbaren Ordner.
+
+Die **Übersicht** zeigt Favoriten und Szenen-Verknüpfungen. Windows-Benachrichtigungen für Alarme und Verbindungsänderungen werden pro Gerät aktiviert. **Energieverbrauch** zeigt die aktuelle Leistung und schätzt den Verbrauch aus Messwerten, die bei geöffnetem Shelly Desk erfasst werden.
 
 ### Geräte
 

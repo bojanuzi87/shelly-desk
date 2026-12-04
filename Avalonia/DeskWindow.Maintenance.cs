@@ -14,7 +14,7 @@ public sealed partial class DeskWindow
     {
         if (ticks % 20 == 0)
         {
-            var local = devices.Where(item => !item.IsBluetooth && !item.IsCloud).ToArray();
+            var local = devices.Where(item => !item.IsCloud && (!item.IsBluetooth || HasDeviceAlerts(item)) && item.CanControl).ToArray();
             if (local.Length > 0)
             {
                 var target = local[availabilityIndex++ % local.Length];
@@ -24,7 +24,8 @@ public sealed partial class DeskWindow
                     var identity = await target.IdentifyAsync(token, probe: true);
                     target.Online = true;
                     activity.ObserveFirmware(target.SceneKey, target.Name, identity.Firmware, DateTimeOffset.UtcNow);
-                    if ((saved.AutoRefresh || before == false) && (target.Info?.Locked != true || target.Credential is not null))
+                    if ((saved.AutoRefresh || before == false || HasDeviceAlerts(target) || HasPowerMeter(target) ||
+                         (page == "home" && target.Favorite)) && (target.Info?.Locked != true || target.Credential is not null))
                         await ReadDevice(target, token, false, false);
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested)
@@ -32,6 +33,7 @@ public sealed partial class DeskWindow
                     target.Online = ex is LoginException;
                     if (target == selected && target.IsOffline) state = null;
                 }
+                ObserveMonitoring(target);
                 if (before != target.Online)
                 {
                     Save();
@@ -42,7 +44,14 @@ public sealed partial class DeskWindow
                         if (page == "device") RenderPage();
                     }
                 }
+                if (target.Favorite) RenderHomePage();
             }
+        }
+        if (ticks % 60 == 0 && cloud.OAuth is not null && devices.Any(item =>
+            item.IsCloud && (HasDeviceAlerts(item) || (page == "home" && item.Favorite) || HasPowerMeter(item))))
+        {
+            try { ApplyCloudInventory(await cloud.ListAsync(true, token), refreshWorkspace: false); }
+            catch (Exception) when (!token.IsCancellationRequested) { }
         }
         if (!saved.AutoFirmware || ticks % 8 != 0) return;
         var now = DateTimeOffset.UtcNow;

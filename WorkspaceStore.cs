@@ -14,7 +14,7 @@ internal sealed record DeskSettings(
     SavedDevice[] Devices, string? CloudServer = null, string? CloudSecret = null,
     bool AutoRefresh = false, SavedScene[]? Scenes = null, bool AutoFirmware = true,
     string? CloudGrant = null, string[]? HiddenCloudDevices = null, Dictionary<string, SavedNativeBackup>? NativeBackups = null,
-    SavedActivity? Activity = null);
+    SavedActivity? Activity = null, string[]? DeviceAlerts = null);
 
 internal sealed class WorkspaceStore(string directory)
 {
@@ -27,8 +27,11 @@ internal sealed class WorkspaceStore(string directory)
         ? JsonSerializer.Deserialize<DeskSettings>(File.ReadAllText(file)) ?? new([])
         : new([]);
 
-    public void Save(DeskSettings state)
+    public void Save(DeskSettings state) => Write(file, state);
+
+    internal static void Write<T>(string file, T state)
     {
+        var directory = Path.GetDirectoryName(Path.GetFullPath(file))!;
         Directory.CreateDirectory(directory);
         var temporary = Path.Combine(directory, $"{Guid.NewGuid():N}.tmp");
         try

@@ -9,8 +9,8 @@ using System.Text.RegularExpressions;
 
 namespace ShellyDesk;
 
-internal sealed record AppRelease(Version Version, Uri Archive, string Digest, long Size);
-internal sealed record PreparedAppUpdate(Version Version, string Directory);
+internal sealed record AppRelease(Version Version, Uri Archive, string Digest, long Size, string? Notes);
+internal sealed record PreparedAppUpdate(Version Version, string Directory, string? Notes);
 
 internal static partial class AppUpdates
 {
@@ -67,7 +67,8 @@ internal static partial class AppUpdates
             entry.At("size") is not JsonValue jsonSize || !jsonSize.TryGetValue<long>(out var size) ||
             size is <= 0 or > MaximumArchiveBytes)
             throw InvalidPackage();
-        return new(version, expected, digest[7..], size);
+        var notes = metadata.Str("body")?.Trim();
+        return new(version, expected, digest[7..], size, notes is { Length: > 4000 } ? notes[..4000] + "…" : notes);
     }
 
     internal static async Task<PreparedAppUpdate> PrepareAsync(AppRelease release, Action<int> progress, CancellationToken token)
@@ -89,7 +90,7 @@ internal static partial class AppUpdates
             await Task.Run(() => ExtractVerifiedPackage(zip, app, release.Version, timeout.Token), timeout.Token);
             token.ThrowIfCancellationRequested();
             Directory.Move(app, destination);
-            return new(release.Version, destination);
+            return new(release.Version, destination, release.Notes);
         }
         finally
         {
@@ -165,14 +166,14 @@ internal static partial class AppUpdates
         return reader.ReadUInt32() == 0x4550 && reader.ReadUInt16() == (ArchitectureName == "x64" ? 0x8664 : 0x014c);
     }
 
-    public static void StartPreparedUpdate(PreparedAppUpdate update, bool demo)
+    public static void StartPreparedUpdate(PreparedAppUpdate update, bool demo, bool reopen)
     {
         var startup = new ProcessStartInfo(Path.Combine(update.Directory, "ShellyDesk.App.exe"))
         {
             UseShellExecute = false,
             WorkingDirectory = update.Directory
         };
-        startup.ArgumentList.Add("--activate-update");
+        startup.ArgumentList.Add(reopen ? "--activate-update" : "--activate-and-exit");
         startup.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
         startup.ArgumentList.Add(RunningFolder.FullName);
         if (demo) startup.ArgumentList.Add("--demo");

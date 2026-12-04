@@ -16,6 +16,11 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--activate-and-exit")
+        {
+            if (AppUpdates.WaitForPreviousInstance(args)) AppUpdates.Activate();
+            return;
+        }
         if (args.FirstOrDefault() == "--activate-update")
         {
             if (!AppUpdates.WaitForPreviousInstance(args)) return;

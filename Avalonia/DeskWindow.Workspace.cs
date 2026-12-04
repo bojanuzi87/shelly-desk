@@ -26,6 +26,15 @@ public sealed partial class DeskWindow
             return Task.CompletedTask;
         }), "primary"));
 
+        var notices = Card("Obaveštenja za uređaj", "Obaveštenja se uključuju na kartici pojedinačnog uređaja.");
+        notices.Children.Add(Button(Lang.T("Pošalji probno obaveštenje"), () =>
+        {
+            var message = Lang.T("Shelly Desk obaveštenja su spremna.");
+            var sent = TryGetPlatformHandle() is { HandleDescriptor: "HWND" } handle &&
+                windowsAlerts.Show(handle.Handle, "Shelly Desk", message, false);
+            Status(sent ? message : Lang.T("Windows nije prihvatio probno obaveštenje."), !sent);
+        }));
+
         var network = Card("Mreža");
         var tools = Row();
         tools.Children.Add(Button(Lang.T("Bluetooth podešavanja Windowsa"), () => OpenBrowser("ms-settings:bluetooth")));

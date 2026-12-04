@@ -26,7 +26,7 @@ public sealed partial class DeskWindow : Window
     private DeskSettings saved = new([]);
     private ShellyDevice? selected;
     private JsonObject? state;
-    private string page = "device", filter = "all";
+    private string page = "home", filter = "all";
     private bool rendering, busy;
     private int ticks;
 
@@ -50,17 +50,19 @@ public sealed partial class DeskWindow : Window
             var next = e.NewSize.Width >= 1180;
             if (wide == next) return;
             wide = next;
-            if (page == "device") RenderPage();
+            if (page is "device" or "home") RenderPage();
         };
         timer.Tick += Tick;
         timer.Start();
-        Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); };
+        Closing += InstallAppUpdateOnClose;
+        Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); windowsAlerts.Dispose(); };
         Opened += async (_, _) =>
         {
             StartAppUpdateChecks();
             if (demo) return;
             if (selected is not null) await RefreshCurrent();
             if (cloud.OAuth is not null) await Run(LoadCloud, false);
+            await RefreshFavourites();
         };
     }
 
@@ -78,6 +80,7 @@ public sealed partial class DeskWindow : Window
         devices.AddRange((saved.Devices ?? []).Select(item => ShellyDevice.Restore(item, cloud)));
         scenes.AddRange(saved.Scenes ?? []);
         activity.Restore(saved.Activity);
+        LoadPowerHistory();
         selected = devices.OrderBy(device => device.LastCheckResult == false)
             .ThenBy(device => device.ConnectionGroupOrder).ThenByDescending(device => device.Favorite).FirstOrDefault();
     }
@@ -111,6 +114,8 @@ public sealed partial class DeskWindow : Window
         activity.RecordFirmware(selected.SceneKey, selected.Name, "2.1.0", "2.2.0", "confirmed", DateTimeOffset.UtcNow.AddDays(-2));
         activity.ObserveRelay(selected.SceneKey, selected.Name, 0, false, null, DateTimeOffset.UtcNow);
         activity.ObserveRelay(selected.SceneKey, selected.Name, 0, true, "input", DateTimeOffset.UtcNow.AddMinutes(-14));
+        LoadPowerDemo();
+        scenes.Add(new("Večernje svetlo", [new("lan", selected.SceneKey, selected.Name, "switch", 0, "on")]));
         Status(Lang.T("Probni podaci"));
     }
 
@@ -151,9 +156,9 @@ public sealed partial class DeskWindow : Window
 
     private void RefreshWorkspace()
     {
-        RefreshList();
         RenderHero();
         RenderNavigation();
+        RefreshList();
         RenderPage();
     }
 
@@ -177,7 +182,8 @@ public sealed partial class DeskWindow : Window
                 };
                 return group.Select(DeviceRow).Prepend(heading);
             }).ToArray();
-            Devices.SelectedItem = Devices.Items.OfType<ListBoxItem>().FirstOrDefault(row => row.Tag == selected);
+            Devices.SelectedItem = TabBand.IsVisible
+                ? Devices.Items.OfType<ListBoxItem>().FirstOrDefault(row => row.Tag == selected) : null;
             DeviceCount.Text = devices.Count.ToString(CultureInfo.InvariantCulture);
             Filters.Children.Clear();
             foreach (var (key, label) in new[] { ("all", Lang.T("Svi")), ("lan", "LAN"), ("bluetooth", "BLE"), ("cloud", "Cloud") })
@@ -263,6 +269,7 @@ public sealed partial class DeskWindow : Window
         if (await device.StatusAsync(token) is not JsonObject report)
             throw new DeskOperationException(Lang.T("Uređaj nije vratio status."));
         samples[device] = report;
+        ObserveMonitoring(device, report);
         if (!device.IsCloud)
         {
             activity.ObserveFirmware(device.SceneKey, device.Name, device.Info?.Firmware, DateTimeOffset.UtcNow);
@@ -276,6 +283,7 @@ public sealed partial class DeskWindow : Window
             if (identify || (page == "device" && reportStatus)) RefreshWorkspace();
             else if (page == "device") RenderPage();
             else if (page == "diagnostics") RenderPage();
+            else if (page == "power" && reportStatus) RenderPage();
         }
         Save();
         if (reportStatus) Status(Lang.F($"Stanje osveženo · {device.Name} · {DateTime.Now:HH:mm:ss}"));
