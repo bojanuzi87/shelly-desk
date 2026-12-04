@@ -1,0 +1,388 @@
+using System.Globalization;
+using System.Net;
+using System.Text.Json.Nodes;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using Avalonia.Threading;
+
+namespace ShellyDesk;
+
+public sealed partial class DeskWindow : Window
+{
+    private readonly CloudClient cloud = new(new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }));
+    private readonly CancellationTokenSource lifetime = new();
+    private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly List<ShellyDevice> devices = [];
+    private readonly DeviceActivity activity = new();
+    private readonly Dictionary<string, Bitmap> photos = new(StringComparer.Ordinal);
+    private readonly Dictionary<ShellyDevice, JsonObject> samples = [];
+    private readonly List<SavedScene> scenes = [];
+    private readonly string profile = AvaloniaApp.Profile;
+    private readonly bool demo;
+    private DeskSettings saved = new([]);
+    private ShellyDevice? selected;
+    private JsonObject? state;
+    private string page = "device", filter = "all";
+    private bool rendering, busy;
+    private int ticks;
+
+    public DeskWindow() : this(false) { }
+    internal DeskWindow(bool demo)
+    {
+        this.demo = demo;
+        InitializeComponent();
+        if (Design.IsDesignMode) return;
+        Icon = AvaloniaApp.DeskIcon();
+        Load();
+        if (!demo) WindowState = WindowState.Maximized;
+        rendering = true;
+        LanguagePicker.ItemsSource = AvaloniaApp.Languages.Select(item => new ComboBoxItem { Content = AvaloniaApp.LanguageLabel(item.Name, item.Flag) }).ToArray();
+        LanguagePicker.SelectedIndex = Lang.Current switch { "en-GB" => 1, "de-DE" => 2, _ => 0 };
+        rendering = false;
+        RefreshWorkspace();
+        var wide = Bounds.Width >= 1180;
+        SizeChanged += (_, e) =>
+        {
+            var next = e.NewSize.Width >= 1180;
+            if (wide == next) return;
+            wide = next;
+            if (page == "device") RenderPage();
+        };
+        timer.Tick += Tick;
+        timer.Start();
+        Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); };
+        Opened += async (_, _) =>
+        {
+            if (demo) return;
+            if (selected is not null) await RefreshCurrent();
+            if (cloud.OAuth is not null) await Run(LoadCloud, false);
+        };
+    }
+
+    private void Load()
+    {
+        if (demo) { LoadDemo(); return; }
+        try
+        {
+            saved = File.Exists(Path.Combine(profile, "workspace.json")) ? new WorkspaceStore(profile).Load() : WorkspaceStore.ForCurrentUser().Load();
+            if (saved.CloudGrant is not null) cloud.ConfigureOAuth(CloudGrant.Parse(WorkspaceStore.UnprotectKey(saved.CloudGrant)));
+            else if (saved.CloudServer is not null && saved.CloudSecret is not null)
+                cloud.Configure(CloudClient.ServerAddress(saved.CloudServer), WorkspaceStore.UnprotectKey(saved.CloudSecret));
+        }
+        catch (Exception ex) { Status(DeskErrors.Describe(ex), true); }
+        devices.AddRange((saved.Devices ?? []).Select(item => ShellyDevice.Restore(item, cloud)));
+        scenes.AddRange(saved.Scenes ?? []);
+        activity.Restore(saved.Activity);
+        selected = devices.OrderBy(device => device.LastCheckResult == false)
+            .ThenBy(device => device.ConnectionGroupOrder).ThenByDescending(device => device.Favorite).FirstOrDefault();
+    }
+
+    private void Save()
+    {
+        if (demo) return;
+        saved = saved with { Devices = devices.Select(device => device.Snapshot()).ToArray(), Activity = activity.Snapshot(), Scenes = scenes.ToArray() };
+        new WorkspaceStore(profile).Save(saved);
+    }
+
+    private void LoadDemo()
+    {
+        foreach (var (name, model, address, data) in new[]
+        {
+            ("Hodnik", "S3SW-001X16EU", "192.168.1.41", """{"switch:0":{"output":true,"source":"input"},"input:0":{"state":true},"wifi":{"sta_ip":"192.168.1.41","status":"got ip","rssi":-54},"sys":{"uptime":147011,"ram_size":260100,"ram_free":146300,"fs_size":458752,"fs_free":247500}}"""),
+            ("Kuhinja", "S3SW-002P16EU", "192.168.1.42", """{"switch:0":{"output":false,"apower":0},"switch:1":{"output":true,"apower":17.4},"input:0":{"state":false},"input:1":{"state":true}}"""),
+            ("Radna soba", "S3DM-0A101WWL", "192.168.1.43", """{"light:0":{"output":true,"brightness":65}}"""),
+            ("Detektor dima", "SNSN-0031Z", "192.168.1.44", """{"smoke:0":{"alarm":false}}""")
+        })
+        {
+            var mac = "EEAABB1122" + address[^2..];
+            var device = ShellyDevice.Restore(new("lan", address, null, null, null, true,
+                new($"shelly-{mac}", mac, name, model, null, 3, "2.2.0", false), name == "Hodnik", address), cloud);
+            device.Online = true;
+            devices.Add(device);
+            samples[device] = JsonNode.Parse(data)!.AsObject();
+        }
+        selected = devices[0];
+        state = samples[selected];
+        activity.RecordFirmware(selected.SceneKey, selected.Name, "2.1.0", "2.2.0", "confirmed", DateTimeOffset.UtcNow.AddDays(-2));
+        activity.ObserveRelay(selected.SceneKey, selected.Name, 0, false, null, DateTimeOffset.UtcNow);
+        activity.ObserveRelay(selected.SceneKey, selected.Name, 0, true, "input", DateTimeOffset.UtcNow.AddMinutes(-14));
+        Status(Lang.T("Probni podaci"));
+    }
+
+    private void Tick(object? sender, EventArgs e)
+    {
+        Clock.Text = DateTime.Now.ToString("ddd, dd MMM  ·  HH:mm:ss", Lang.Culture);
+        if (demo || busy) return;
+        ticks++;
+        if (ticks % 8 == 0 || ticks % 20 == 0)
+            _ = Run(MonitorDevices, false);
+    }
+
+    private async Task Run(Func<CancellationToken, Task> work, bool showErrors = true, string? message = null)
+    {
+        if (busy || lifetime.IsCancellationRequested) return;
+        busy = true;
+        Busy.IsVisible = true;
+        Devices.IsEnabled = false;
+        if (message is not null) Status(Lang.T(message));
+        try { await work(lifetime.Token); }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception ex) when (showErrors)
+        {
+            var messageText = DeskErrors.Describe(ex);
+            Status(messageText, true);
+            await Confirm(Lang.T("Greška"), Text(messageText), Lang.T("U redu"), false);
+        }
+        catch (Exception) when (!showErrors) { }
+        finally { busy = false; Busy.IsVisible = false; Devices.IsEnabled = true; }
+    }
+
+    private void Status(string text, bool error = false)
+    {
+        StatusLine.Text = text;
+        StatusLine.Foreground = Color(error ? "#AC3042" : "#516987");
+    }
+
+    private void RefreshWorkspace()
+    {
+        RefreshList();
+        RenderHero();
+        RenderNavigation();
+        RenderPage();
+    }
+
+    private void RefreshList()
+    {
+        if (rendering || Devices is null || Search is null || Filters is null) return;
+        rendering = true;
+        try
+        {
+            var term = Search.Text?.Trim() ?? "";
+            var matches = devices.Where(device => (filter == "all" || device.TransportKey == filter) &&
+                (term.Length == 0 || $"{device.Name} {device.ModelLabel} {device.ListConnection}".Contains(term, StringComparison.OrdinalIgnoreCase)))
+                .OrderBy(item => item.ConnectionGroupOrder).ThenByDescending(item => item.Favorite).ThenBy(item => item.Name);
+            Devices.ItemsSource = matches.GroupBy(item => item.ConnectionGroup).SelectMany(group =>
+            {
+                var heading = new ListBoxItem
+                {
+                    IsEnabled = false,
+                    Focusable = false,
+                    Content = new TextBlock { Text = group.Key, Classes = { "eyebrow" }, Margin = new(4, 8, 0, 0) }
+                };
+                return group.Select(DeviceRow).Prepend(heading);
+            }).ToArray();
+            Devices.SelectedItem = Devices.Items.OfType<ListBoxItem>().FirstOrDefault(row => row.Tag == selected);
+            DeviceCount.Text = devices.Count.ToString(CultureInfo.InvariantCulture);
+            Filters.Children.Clear();
+            foreach (var (key, label) in new[] { ("all", Lang.T("Svi")), ("lan", "LAN"), ("bluetooth", "BLE"), ("cloud", "Cloud") })
+            {
+                var button = Button(label, () => { filter = key; RefreshList(); }, "nav");
+                if (filter == key) button.Classes.Add("current");
+                Filters.Children.Add(button);
+            }
+        }
+        finally { rendering = false; }
+    }
+
+    private ListBoxItem DeviceRow(ShellyDevice device)
+    {
+        var row = new Grid { ColumnDefinitions = new("43,*,12"), ColumnSpacing = 9, Margin = new(4), MinHeight = 50 };
+        var panel = new Border { Background = Color("#EAF0FB"), CornerRadius = new(10), Width = 43, Height = 43 };
+        if (Photo(device) is { } photo) panel.Child = new Image { Source = photo, Margin = new(3) };
+        else panel.Child = new PathIcon { Data = Geometry.Parse(device.ModelIcon), Width = 20, Height = 20, Foreground = Color("#235FD9") };
+        var text = new StackPanel { Spacing = 3 };
+        var title = Text(device.Name); title.FontWeight = FontWeight.SemiBold; title.TextTrimming = TextTrimming.CharacterEllipsis;
+        text.Children.Add(title);
+        if (device.ShowModelInList) text.Children.Add(Text(device.ModelLabel, 12, "muted"));
+        text.Children.Add(Text(device.ListConnection, 12, "muted"));
+        if (device.AvailableFirmwareLabel is { } update)
+            text.Children.Add(Text(update, 11, "muted"));
+        Grid.SetColumn(text, 1);
+        var dot = new Border { Width = 8, Height = 8, CornerRadius = new(4), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center,
+            Background = Color(device.Online is true ? "#18A47F" : device.IsOffline ? "#D16673" : "#A7B8CF") };
+        Grid.SetColumn(dot, 2);
+        row.Children.Add(panel); row.Children.Add(text); row.Children.Add(dot);
+        return new ListBoxItem { Content = row, Tag = device, Opacity = device.IsOffline ? .65 : 1 };
+    }
+
+    private Bitmap? Photo(ShellyDevice device)
+    {
+        var path = device.ModelImage;
+        if (path is null) return null;
+        var file = path[(path.LastIndexOf('/') + 1)..];
+        if (photos.TryGetValue(file, out var savedPhoto)) return savedPhoto;
+        var uri = new Uri($"avares://ShellyDesk/Assets/Devices/{file}");
+        if (!AssetLoader.Exists(uri)) return null;
+        using var stream = AssetLoader.Open(uri);
+        return photos[file] = new Bitmap(stream);
+    }
+
+    private async void SelectDevice(object? sender, SelectionChangedEventArgs e)
+    {
+        if (rendering || busy || Devices.SelectedItem is not ListBoxItem { Tag: ShellyDevice device }) return;
+        selected = device;
+        state = samples.GetValueOrDefault(device);
+        page = "device";
+        RefreshWorkspace();
+        if (!demo) await RefreshCurrent();
+    }
+
+    private void FilterDevices(object? sender, TextChangedEventArgs e) => RefreshList();
+    private async Task RefreshCurrent()
+    {
+        if (selected is not { CanControl: true } device || demo) return;
+        await Run(async token =>
+        {
+            try { await WithDeviceLogin(device, () => ReadDevice(device, token, true)); }
+            catch (Exception ex) when (!device.IsCloud && !token.IsCancellationRequested &&
+                ex is HttpRequestException { StatusCode: null } or OperationCanceledException or BluetoothTransportException)
+            {
+                device.Online = false;
+                RefreshWorkspace();
+                throw;
+            }
+        }, message: "Čitam identitet i stanje uređaja…");
+    }
+
+    private async Task ReadDevice(ShellyDevice device, CancellationToken token, bool identify, bool reportStatus = true)
+    {
+        if (identify && !device.IsCloud)
+        {
+            await device.IdentifyAsync(token);
+            await device.ReadNameAsync(token);
+            await device.ReadCapabilitiesAsync(token);
+            try { await device.ReadCloudSettingAsync(token); }
+            catch (Exception ex) when (!token.IsCancellationRequested && ex is HttpRequestException or DeskOperationException) { }
+        }
+        if (await device.StatusAsync(token) is not JsonObject report)
+            throw new DeskOperationException(Lang.T("Uređaj nije vratio status."));
+        samples[device] = report;
+        if (!device.IsCloud)
+        {
+            activity.ObserveFirmware(device.SceneKey, device.Name, device.Info?.Firmware, DateTimeOffset.UtcNow);
+            foreach (var channel in device.Channels(report).Where(item => item.Kind == "switch" && item.On.HasValue))
+                activity.ObserveRelay(device.SceneKey, device.Name, channel.Id, channel.On!.Value,
+                    report.At($"switch:{channel.Id}").Str("source"), DateTimeOffset.UtcNow);
+        }
+        if (selected == device)
+        {
+            state = report;
+            if (identify || (page == "device" && reportStatus)) RefreshWorkspace();
+            else if (page == "device") RenderPage();
+            else if (page == "diagnostics") RenderPage();
+        }
+        Save();
+        if (reportStatus) Status(Lang.F($"Stanje osveženo · {device.Name} · {DateTime.Now:HH:mm:ss}"));
+    }
+
+    private async Task WithDeviceLogin(ShellyDevice device, Func<Task> command)
+    {
+        try { await command(); }
+        catch (LoginException)
+        {
+            var user = new TextBox { Text = device.Credential?.UserName ?? "admin", PlaceholderText = Lang.T("Korisničko ime") };
+            var password = new TextBox { PasswordChar = '●', PlaceholderText = Lang.T("Lozinka uređaja") };
+            var credentials = new StackPanel { Spacing = 8, Children = { user, password } };
+            if (!await Confirm(device.Name, credentials, Lang.T("Prijavi se"))) return;
+            if (string.IsNullOrEmpty(password.Text) || string.IsNullOrWhiteSpace(user.Text)) return;
+            device.Credential = new NetworkCredential(user.Text.Trim(), password.Text);
+            password.Text = "";
+            try { await command(); }
+            catch (LoginException) { device.Credential = null; throw; }
+        }
+    }
+
+    private async void ScanLan(object? sender, RoutedEventArgs e) => await Scan(async token =>
+    {
+        var found = await Discovery.ScanAsync(token);
+        if (found.Length > 0) return found;
+        var peer = devices.FirstOrDefault(item => !item.IsCloud && !item.IsBluetooth && item.Online == true && item.Info?.Generation > 1);
+        return peer is null ? [] : await Discovery.ScanThroughPeerAsync(peer, token);
+    });
+    private async void ScanBluetooth(object? sender, RoutedEventArgs e) => await Scan(Bluetooth.ScanAsync);
+
+    private Task Scan(Func<CancellationToken, Task<ShellyDevice[]>> discover)
+    {
+        if (demo) return Task.CompletedTask;
+        return Run(async token =>
+        {
+            var found = await discover(token);
+            var newDevices = found.Where(candidate => !devices.Any(item => item.TransportKey == candidate.TransportKey &&
+                (string.Equals(item.Address, candidate.Address, StringComparison.OrdinalIgnoreCase) || item.SceneKey == candidate.SceneKey))).ToHashSet();
+            foreach (var device in found)
+            {
+                var added = AddDevice(device);
+                if (newDevices.Contains(device) && added.NeedsName && !added.IsBluetooth)
+                    await OfferName(added, token);
+            }
+            Save();
+            RefreshWorkspace();
+            Status(Lang.F($"Pronađeno uređaja: {found.Length}"));
+        }, message: "Tražim uređaje…");
+    }
+
+    private ShellyDevice AddDevice(ShellyDevice candidate)
+    {
+        var existing = devices.FirstOrDefault(item => item.TransportKey == candidate.TransportKey &&
+            (string.Equals(item.Address, candidate.Address, StringComparison.OrdinalIgnoreCase) ||
+             (candidate.Info is { } info && string.Equals(info.Mac, item.Info?.Mac, StringComparison.OrdinalIgnoreCase))));
+        if (existing is null) { devices.Add(candidate); return candidate; }
+        if (existing.Address == candidate.Address)
+        {
+            existing.ApplyDiscoveryInfo(candidate);
+            if (candidate.Online.HasValue) existing.Online = candidate.Online;
+            return existing;
+        }
+        candidate.Credential ??= existing.Credential;
+        candidate.SetFavorite(existing.Favorite);
+        devices[devices.IndexOf(existing)] = candidate;
+        if (selected == existing) { selected = candidate; state = null; }
+        return candidate;
+    }
+
+    private async void AddAddress(object? sender, RoutedEventArgs e)
+    {
+        if (demo || string.IsNullOrWhiteSpace(NewAddress.Text)) return;
+        await Run(async token =>
+        {
+            var device = new ShellyDevice(ShellyDevice.NormalizeAddress(NewAddress.Text!).AbsoluteUri);
+            await device.IdentifyAsync(token);
+            selected = AddDevice(device);
+            state = null;
+            page = "device";
+            NewAddress.Clear();
+            Save();
+            RefreshWorkspace();
+            await WithDeviceLogin(selected, () => ReadDevice(selected, token, true));
+            if (selected.NeedsName) await OfferName(selected, token);
+        });
+    }
+
+    private async Task OfferName(ShellyDevice device, CancellationToken token)
+    {
+        var name = new TextBox { PlaceholderText = Lang.T("Ime Shelly uređaja"), MaxLength = 64 };
+        if (await Confirm(device.ModelLabel, name, Lang.T("Sačuvaj")) && !string.IsNullOrWhiteSpace(name.Text))
+            await WithDeviceLogin(device, async () =>
+            {
+                await device.SetDeviceNameAsync(name.Text.Trim(), token);
+                Save();
+                RefreshWorkspace();
+            });
+    }
+    private void ChangeLanguage(object? sender, SelectionChangedEventArgs e)
+    {
+        if (rendering || busy || LanguagePicker.SelectedIndex < 0 || !IsVisible) return;
+        var language = AvaloniaApp.Languages[LanguagePicker.SelectedIndex].Code;
+        try { if (!demo) Lang.Save(language, AvaloniaApp.Preference); else return; }
+        catch (Exception ex) { Status(DeskErrors.Describe(ex), true); return; }
+        if (Application.Current?.ApplicationLifetime is not global::Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop) return;
+        var next = new DeskWindow { WindowState = WindowState };
+        desktop.MainWindow = next;
+        next.Show();
+        Close();
+    }
+}

@@ -1,0 +1,95 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:ShellyDesk" x:Class="ShellyDesk.DeskWindow"
+        Title="Shelly Desk" Width="1400" Height="900" MinWidth="860" MinHeight="620" WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="*,35" ColumnDefinitions="68,272,*">
+    <Border Background="#102A51">
+      <Grid RowDefinitions="76,*,64">
+        <Border Width="42" Height="42" CornerRadius="14" Background="#3978F5" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <PathIcon Width="19" Height="23" Foreground="White" Data="M11,0 L1,14 H9 L7,23 L20,9 H12 L14,0 Z"/>
+        </Border>
+        <StackPanel Grid.Row="1" x:Name="Rail" Spacing="8" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+        <Button Grid.Row="2" Classes="rail" HorizontalAlignment="Center" VerticalAlignment="Center" Click="ShowAbout"
+                ToolTip.Tip="{loc:Ui 'O programu'}" AutomationProperties.Name="{loc:Ui 'O programu'}">
+          <PathIcon Width="22" Height="22" Data="M12,1 A11,11 0 1 1 11.99,1 M12,3 A9,9 0 1 0 12.01,3 M11,10 H13 V17 H11 Z M11,6 H13 V8 H11 Z"/>
+        </Button>
+      </Grid>
+    </Border>
+    <Border Grid.Column="1" Background="#F8FAFE" BorderThickness="0,0,1,0" BorderBrush="{StaticResource Line}">
+      <Grid Margin="17,23,17,14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+        <TextBlock Text="Shelly Desk" FontSize="26" FontWeight="SemiBold" LetterSpacing="-0.6"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,9,0,0">
+          <TextBlock Text="{loc:Ui 'Uređaji'}" Classes="eyebrow"/>
+          <Border Grid.Column="1" Background="{StaticResource Field}" CornerRadius="7" Padding="8,2">
+            <TextBlock x:Name="DeviceCount" Text="0" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+          </Border>
+        </Grid>
+        <TextBox Grid.Row="2" x:Name="Search" PlaceholderText="{loc:Ui 'Pretraži uređaje'}" TextChanged="FilterDevices"/>
+        <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="7">
+          <Button Classes="primary" Click="ScanLan" Content="{loc:Ui 'Pretraži LAN'}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+          <Button Grid.Column="1" Click="ScanBluetooth" Content="Bluetooth" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+        </Grid>
+        <StackPanel Grid.Row="4" x:Name="Filters" Orientation="Horizontal" Spacing="2"/>
+        <ListBox Grid.Row="5" x:Name="Devices" Background="Transparent" SelectionChanged="SelectDevice"/>
+        <Grid Grid.Row="6" ColumnDefinitions="*,Auto" ColumnSpacing="7">
+          <TextBox x:Name="NewAddress" PlaceholderText="{loc:Ui 'IP adresa ili naziv hosta'}"/>
+          <Button Grid.Column="1" Content="{loc:Ui 'Dodaj'}" Click="AddAddress"/>
+        </Grid>
+      </Grid>
+    </Border>
+    <Grid Grid.Column="2" RowDefinitions="69,Auto,Auto,*" Margin="24,0" RowSpacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel VerticalAlignment="Center" Spacing="3">
+          <TextBlock x:Name="ViewContext" Classes="eyebrow"/>
+          <TextBlock x:Name="ViewTitle" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="CloudCommand" Classes="quiet" Content="Shelly Cloud" Click="ShowCloud"/>
+          <ComboBox x:Name="LanguagePicker" MinWidth="125" SelectionChanged="ChangeLanguage"/>
+        </StackPanel>
+      </Grid>
+      <Border Grid.Row="1" x:Name="Hero" CornerRadius="20" Padding="27,21" ClipToBounds="True">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,10%" EndPoint="100%,80%">
+            <GradientStop Color="#112D57" Offset="0"/>
+            <GradientStop Color="#173E7D" Offset="0.50"/>
+            <GradientStop Color="#326FDE" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+        <Grid ColumnDefinitions="*,134,Auto" ColumnSpacing="18">
+          <StackPanel Spacing="8" VerticalAlignment="Center">
+            <Border CornerRadius="6" Padding="8,3" HorizontalAlignment="Left" Background="#33DEEAFF">
+              <TextBlock x:Name="HeroContext" Foreground="#E2EEFF" FontSize="11" FontWeight="SemiBold" LetterSpacing="0.9"/>
+            </Border>
+            <TextBlock x:Name="HeroTitle" Foreground="White" FontSize="33" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="HeroDetail" Foreground="#DEEAFF" FontSize="13" TextWrapping="Wrap"/>
+          </StackPanel>
+          <Border Grid.Column="1" Background="#25E7F1FF" BorderBrush="#44D8E9FF" BorderThickness="1" CornerRadius="16"
+                  Width="134" Height="104" VerticalAlignment="Center">
+                        <Grid>
+              <Image x:Name="HeroImage" Margin="2,-10" Stretch="Uniform"/>
+              <PathIcon x:Name="HeroSymbol" Width="37" Height="37" Foreground="#E5EFFF"/>
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="2" x:Name="HeroActions" Spacing="7" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <Border Grid.Row="2" x:Name="TabBand" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1"
+              CornerRadius="12" Padding="5">
+        <WrapPanel x:Name="Navigation" ItemSpacing="3" LineSpacing="4"/>
+      </Border>
+      <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,12">
+        <StackPanel x:Name="Surface" Spacing="13"/>
+      </ScrollViewer>
+    </Grid>
+    <Border Grid.Row="1" Grid.ColumnSpan="3" Background="White" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Padding="18,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <Grid Width="16">
+          <Ellipse Width="7" Height="7" Fill="{StaticResource Success}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <ProgressBar x:Name="Busy" Width="16" Height="4" VerticalAlignment="Center" IsIndeterminate="True" IsVisible="False"/>
+        </Grid>
+        <TextBlock Grid.Column="1" x:Name="StatusLine" Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="2" x:Name="Clock" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

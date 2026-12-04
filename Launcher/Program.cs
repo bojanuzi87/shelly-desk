@@ -15,10 +15,12 @@ using Microsoft.Win32;
 internal static class Launcher
 {
     private const string AppName = "Shelly Desk";
-    private const string InstallLocationKey = @"SOFTWARE\dotnet\Setup\InstalledVersions\x64";
     private const string MicrosoftHost = "builds.dotnet.microsoft.com";
-    private const string DesktopFramework = "Microsoft.WindowsDesktop.App";
     private const string CoreFramework = "Microsoft.NETCore.App";
+    private static readonly string Architecture = Environment.Is64BitProcess ? "x64" : "x86";
+    private static readonly string RuntimeId = "win-" + Architecture;
+    private static readonly string RuntimeRoot = "DOTNET_ROOT_" + Architecture.ToUpperInvariant();
+    private static readonly string InstallerName = "dotnet-runtime-" + RuntimeId + ".exe";
     private static readonly string AppDirectory = AppDomain.CurrentDomain.BaseDirectory;
     private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 12 * 1024 * 1024 };
     private static string language;
@@ -31,18 +33,18 @@ internal static class Launcher
         Application.SetCompatibleTextRenderingDefault(false);
         var executable = Path.Combine(AppDirectory, "ShellyDesk.App.exe");
         var appAssembly = Path.Combine(AppDirectory, "ShellyDesk.dll");
-        RuntimeConfiguration config;
+        Framework[] frameworks;
         try
         {
             if (!File.Exists(executable) || !File.Exists(appAssembly) ||
                 !File.Exists(Path.Combine(AppDirectory, "ShellyDesk.deps.json")))
                 throw new IOException();
             var raw = File.ReadAllText(Path.Combine(AppDirectory, "ShellyDesk.runtimeconfig.json"));
-            config = Json.Deserialize<RuntimeConfiguration>(raw);
-            if (config == null || config.runtimeOptions == null || config.runtimeOptions.frameworks == null ||
-                config.runtimeOptions.frameworks.Any(framework => framework == null || string.IsNullOrEmpty(framework.name)) ||
-                !config.runtimeOptions.frameworks.Any(framework => framework.name == DesktopFramework) ||
-                !config.runtimeOptions.frameworks.Any(framework => framework.name == CoreFramework))
+            var options = Json.Deserialize<RuntimeConfiguration>(raw)?.runtimeOptions;
+            frameworks = options?.frameworks ?? (options?.framework == null
+                ? new Framework[0] : new[] { options.framework });
+            if (frameworks.Length != 1 || frameworks[0]?.name != CoreFramework ||
+                !Version.TryParse(frameworks[0].version, out _))
                 throw new InvalidDataException();
         }
         catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException ||
@@ -54,9 +56,9 @@ internal static class Launcher
             return;
         }
 
-        var root = FindRuntime(config.runtimeOptions.frameworks);
+        var root = FindRuntime(frameworks);
         if (root == null)
-            root = OfferInstallation(config.runtimeOptions.frameworks);
+            root = OfferInstallation(frameworks);
         if (root == null) return;
 
         try
@@ -66,7 +68,7 @@ internal static class Launcher
                 WorkingDirectory = AppDirectory,
                 UseShellExecute = false
             };
-            start.EnvironmentVariables["DOTNET_ROOT_X64"] = root;
+            start.EnvironmentVariables[RuntimeRoot] = root;
             using (Process.Start(start)) { }
         }
         catch (Win32Exception)
@@ -78,27 +80,33 @@ internal static class Launcher
 
     internal static string FindRuntime(Framework[] frameworks)
     {
-        string registered = null;
-        try
-        {
-            using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
-            using (var key = machine.OpenSubKey(InstallLocationKey))
-                if (key != null) registered = key.GetValue("InstallLocation") as string;
-        }
-        catch (System.Security.SecurityException) { }
-        catch (UnauthorizedAccessException) { }
-
         var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var preferredRegistry = Environment.Is64BitOperatingSystem ? RegistryView.Registry64 : RegistryView.Registry32;
         var roots = new[]
         {
-            Environment.GetEnvironmentVariable("DOTNET_ROOT_X64"),
+            Environment.GetEnvironmentVariable(RuntimeRoot),
+            Environment.Is64BitProcess ? null : Environment.GetEnvironmentVariable("DOTNET_ROOT(x86)"),
             Environment.GetEnvironmentVariable("DOTNET_ROOT"),
-            registered,
+            RegisteredRuntime(preferredRegistry),
+            Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess ? RegisteredRuntime(RegistryView.Registry32) : null,
             Path.Combine(programFiles, "dotnet"),
-            Path.Combine(programFiles, "dotnet", "x64")
+            Path.Combine(programFiles, "dotnet", Architecture)
         };
         return roots.Where(root => !string.IsNullOrWhiteSpace(root)).Distinct(StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault(root => RuntimeSatisfies(root, frameworks));
+    }
+
+    private static string RegisteredRuntime(RegistryView view)
+    {
+        try
+        {
+            using (var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+            using (var key = machine.OpenSubKey(@"SOFTWARE\dotnet\Setup\InstalledVersions\" + Architecture))
+                return key?.GetValue("InstallLocation") as string;
+        }
+        catch (System.Security.SecurityException) { }
+        catch (UnauthorizedAccessException) { }
+        return null;
     }
 
     internal static bool RuntimeSatisfies(string root, Framework[] frameworks)
@@ -108,7 +116,7 @@ internal static class Launcher
         {
             var host = Path.Combine(root, "dotnet.exe");
             var hostFxr = Path.Combine(root, "host", "fxr");
-            return File.Exists(host) && IsX64Executable(host) && Directory.Exists(hostFxr) &&
+            return File.Exists(host) && IsMatchingExecutable(host) && Directory.Exists(hostFxr) &&
                 Directory.EnumerateDirectories(hostFxr).Any(folder => File.Exists(Path.Combine(folder, "hostfxr.dll"))) &&
                 frameworks.All(framework =>
             {
@@ -128,7 +136,7 @@ internal static class Launcher
         catch (UnauthorizedAccessException) { return false; }
     }
 
-    private static bool IsX64Executable(string path)
+    private static bool IsMatchingExecutable(string path)
     {
         using (var stream = File.OpenRead(path))
         using (var binary = new BinaryReader(stream))
@@ -138,22 +146,22 @@ internal static class Launcher
             var header = binary.ReadInt32();
             if (header < 64 || header > stream.Length - 6) return false;
             stream.Position = header;
-            return binary.ReadUInt32() == 0x4550 && binary.ReadUInt16() == 0x8664;
+            return binary.ReadUInt32() == 0x4550 && binary.ReadUInt16() == (Environment.Is64BitProcess ? 0x8664 : 0x014c);
         }
     }
 
     private static string OfferInstallation(Framework[] frameworks)
     {
-        var desktop = frameworks.First(framework => framework.name == DesktopFramework);
+        var runtime = frameworks.Single();
         Version required;
-        if (!Version.TryParse(desktop.version, out required))
+        if (!Version.TryParse(runtime.version, out required))
         {
             Show(T("Verzija .NET paketa u podešavanjima aplikacije nije ispravna.",
                 "The .NET version in the application configuration is invalid.",
                 "Die .NET-Version in der Anwendungskonfiguration ist ungültig."), MessageBoxIcon.Error);
             return null;
         }
-        using (var installation = new Mutex(false, @"Local\ShellyDesk.InstallDesktopRuntime.x64"))
+        using (var installation = new Mutex(false, @"Local\ShellyDesk.InstallRuntime." + Architecture))
         {
             bool owns;
             try { owns = installation.WaitOne(0); }
@@ -167,9 +175,9 @@ internal static class Launcher
             try
             {
                 var prompt = T(
-                    "Shelly Desk zahteva .NET Desktop Runtime " + required.ToString(2) + " (x64).\n\nŽeliš li da se paket preuzme sa Microsofta i instalira?",
-                    "Shelly Desk requires .NET Desktop Runtime " + required.ToString(2) + " (x64).\n\nDownload and install it from Microsoft?",
-                    "Shelly Desk benötigt .NET Desktop Runtime " + required.ToString(2) + " (x64).\n\nJetzt von Microsoft herunterladen und installieren?");
+                    "Shelly Desk zahteva .NET Runtime " + required.ToString(2) + " (" + Architecture + ").\n\nŽeliš li da se paket preuzme sa Microsofta i instalira?",
+                    "Shelly Desk requires .NET Runtime " + required.ToString(2) + " (" + Architecture + ").\n\nDownload and install it from Microsoft?",
+                    "Shelly Desk benötigt .NET Runtime " + required.ToString(2) + " (" + Architecture + ").\n\nJetzt von Microsoft herunterladen und installieren?");
                 if (!ConfirmInstallation(prompt))
                     return null;
                 return InstallWithProgress(required, frameworks);
@@ -220,8 +228,8 @@ internal static class Launcher
         using (var message = new Label { Left = 18, Top = 14, Width = 400, Height = 35, AutoEllipsis = true })
         using (var progress = new ProgressBar { Left = 18, Top = 58, Width = 398, Height = 18, Style = ProgressBarStyle.Marquee })
         {
-            message.Text = T("Preuzimam .NET Desktop Runtime sa Microsofta…", "Downloading .NET Desktop Runtime from Microsoft…",
-                ".NET Desktop Runtime wird von Microsoft heruntergeladen…");
+            message.Text = T("Preuzimam .NET Runtime sa Microsofta…", "Downloading .NET Runtime from Microsoft…",
+                ".NET Runtime wird von Microsoft heruntergeladen…");
             window.Controls.Add(message);
             window.Controls.Add(progress);
             var finished = false;
@@ -234,7 +242,7 @@ internal static class Launcher
                 try
                 {
                     Directory.CreateDirectory(temporaryFolder);
-                    var installer = Path.Combine(temporaryFolder, "windowsdesktop-runtime-win-x64.exe");
+                    var installer = Path.Combine(temporaryFolder, InstallerName);
                     await DownloadInstallerAsync(required, installer);
                     message.Text = T("Pokrećem Microsoft instalaciju…", "Starting the Microsoft installer…", "Das Microsoft-Installationsprogramm wird gestartet…");
                     var exitCode = await Task.Run(() => RunInstaller(installer));
@@ -308,16 +316,16 @@ internal static class Launcher
         foreach (var item in release)
         {
             Version version;
-            var desktop = item == null ? null : item.windowsdesktop;
-            if (desktop == null || !Version.TryParse(desktop.version, out version) ||
-                version.Major != required.Major || version < required || desktop.files == null) continue;
-            var package = desktop.files.FirstOrDefault(file => file != null && file.rid == "win-x64" &&
-                file.name == "windowsdesktop-runtime-win-x64.exe");
+            var runtime = item == null ? null : item.runtime;
+            if (runtime == null || !Version.TryParse(runtime.version, out version) ||
+                version.Major != required.Major || version < required || runtime.files == null) continue;
+            var package = runtime.files.FirstOrDefault(file => file != null && file.rid == RuntimeId &&
+                file.name == InstallerName);
             if (package == null) continue;
             Uri url;
             if (!Uri.TryCreate(package.url, UriKind.Absolute, out url) || url.Scheme != Uri.UriSchemeHttps ||
                 url.Host != MicrosoftHost || !url.IsDefaultPort || !string.IsNullOrEmpty(url.UserInfo) ||
-                !url.AbsolutePath.StartsWith("/dotnet/WindowsDesktop/", StringComparison.Ordinal) ||
+                !url.AbsolutePath.StartsWith("/dotnet/Runtime/", StringComparison.Ordinal) ||
                 package.hash == null || package.hash.Length != 128 || !package.hash.All(Uri.IsHexDigit))
                 throw new InvalidDataException();
             return package;
@@ -344,7 +352,12 @@ internal static class Launcher
 
     private static string ReadLanguage()
     {
-        try { return File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk", "language")).Trim(); }
+        var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk");
+        try
+        {
+            var current = Path.Combine(root, "Avalonia", "language");
+            return File.ReadAllText(File.Exists(current) ? current : Path.Combine(root, "language")).Trim();
+        }
         catch (IOException) { return null; }
         catch (UnauthorizedAccessException) { return null; }
     }
@@ -357,15 +370,15 @@ internal static class Launcher
     private static string T(string sr, string en, string de) => language == "en-GB" ? en : language == "de-DE" ? de : sr;
 
     public sealed class RuntimeConfiguration { public RuntimeOptions runtimeOptions { get; set; } }
-    public sealed class RuntimeOptions { public Framework[] frameworks { get; set; } }
+    public sealed class RuntimeOptions { public Framework[] frameworks { get; set; } public Framework framework { get; set; } }
     public sealed class Framework
     {
         public string name { get; set; }
         public string version { get; set; }
     }
     public sealed class ReleaseFeed { public Release[] releases { get; set; } }
-    public sealed class Release { public DesktopRuntime windowsdesktop { get; set; } }
-    public sealed class DesktopRuntime
+    public sealed class Release { public Runtime runtime { get; set; } }
+    public sealed class Runtime
     {
         public string version { get; set; }
         public Package[] files { get; set; }

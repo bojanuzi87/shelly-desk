@@ -1,0 +1,120 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ShellyDesk.AvaloniaApp" RequestedThemeVariant="Light">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://ShellyDesk/Avalonia/LanguageFlags.axaml"/>
+      </ResourceDictionary.MergedDictionaries>
+    <SolidColorBrush x:Key="Canvas" Color="#EDF3FC"/>
+    <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Field" Color="#EAF0FB"/>
+    <SolidColorBrush x:Key="Line" Color="#DCE5F2"/>
+    <SolidColorBrush x:Key="Ink" Color="#152843"/>
+    <SolidColorBrush x:Key="Muted" Color="#516987"/>
+    <SolidColorBrush x:Key="Accent" Color="#285FDB"/>
+    <SolidColorBrush x:Key="Navy" Color="#122E59"/>
+    <SolidColorBrush x:Key="Success" Color="#057353"/>
+    <SolidColorBrush x:Key="Alarm" Color="#AC3042"/>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#235FD9"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="Segoe UI, Inter"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Background" Value="{StaticResource Canvas}"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="21"/>
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Padding" Value="21"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Background" Value="{StaticResource Panel}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Background" Value="#EAF0FB"/>
+      <Setter Property="BorderBrush" Value="#DCE5F2"/>
+      <Setter Property="Foreground" Value="#174279"/>
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="TextBlock.eyebrow">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="LetterSpacing" Value="0.8"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    </Style>
+    <Style Selector="Button.rail">
+      <Setter Property="Width" Value="43"/>
+      <Setter Property="Height" Value="43"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="#BDD1F2"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+    <Style Selector="Button.rail.current">
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="Background" Value="#376FD6"/>
+    </Style>
+    <Style Selector="Button.rail:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#406598"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="White"/>
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#DCE9FF"/>
+    </Style>
+    <Style Selector="Button.onblue">
+      <Setter Property="Background" Value="#315C96"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="#6494CD"/>
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    </Style>
+    <Style Selector="Button.nav.current">
+      <Setter Property="Background" Value="#DDE9FF"/>
+      <Setter Property="Foreground" Value="#134AAE"/>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Padding" Value="5"/>
+      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="CornerRadius" Value="11"/>
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="MinHeight" Value="37"/>
+      <Setter Property="BorderBrush" Value="#BACBE3"/>
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="MinHeight" Value="36"/>
+      <Setter Property="CornerRadius" Value="9"/>
+    </Style>
+  </Application.Styles>
+</Application>

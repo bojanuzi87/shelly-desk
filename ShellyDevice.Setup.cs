@@ -54,6 +54,27 @@ internal sealed partial class ShellyDevice
     public WifiConnection? Wifi { get; private set; }
     public SystemDiagnostics? SystemStatus { get; private set; }
 
+    public async Task ReadCloudConnectionAsync(CancellationToken token)
+    {
+        var legacy = Info?.Generation == 1;
+        var status = legacy ? await HttpAsync("settings/cloud", null, token) : await RpcAsync("Cloud.GetConfig", null, token);
+        CloudEnabled = status.Bool(legacy ? "enabled" : "enable");
+        var deviceStatus = legacy ? (await HttpAsync("status", null, token)).At("cloud") : await RpcAsync("Cloud.GetStatus", null, token);
+        CloudConnected = deviceStatus.Bool("connected");
+    }
+
+    public async Task EnableCloudConnectionAsync(CancellationToken token)
+    {
+        await IdentifyAsync(token);
+        var result = Info?.Generation == 1
+            ? await HttpAsync("settings/cloud?enabled=1", null, token)
+            : await RpcAsync("Cloud.SetConfig", new { config = new { enable = true } }, token);
+        if (result.Bool("restart_required") == true) RestartRequired = true;
+        await ReadCloudConnectionAsync(token);
+        if (CloudEnabled != true && CloudConnected != true && RestartRequired != true)
+            throw new DeskOperationException(Lang.T("Uređaj nije potvrdio uključivanje Cloud veze."));
+    }
+
     public async Task<(bool? Available, string? Reason)> ProbeAvailabilityAsync(CancellationToken token)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);

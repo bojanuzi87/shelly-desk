@@ -4,7 +4,7 @@
 
 ## Srpski
 
-Windows aplikacija za upravljanje Shelly uređajima. Kopirajte direktorijum **dist** na računar i otvorite [ShellyDesk.exe](dist/ShellyDesk.exe). Pokretač proverava .NET 10 Desktop Runtime (x64) pri svakom pokretanju. Ako paket nedostaje, ponudiće preuzimanje sa Microsofta i instalaciju uz vašu potvrdu. Po uspešnoj instalaciji aplikacija se otvara automatski. Za Bluetooth aplikacija koristi ugrađeni Windows PowerShell.
+Windows aplikacija za upravljanje Shelly uređajima, napravljena u Avalonia UI-ju. Na GitHub stranici [Releases](https://github.com/bojanuzi87/shelly-desk/releases) preuzmite i raspakujte Windows paket x64 ili x86 (32-bitni) i otvorite **ShellyDesk.exe**. Pokretač proverava .NET 10 Runtime pri svakom pokretanju. Ako paket nedostaje, ponudiće preuzimanje sa Microsofta i instalaciju uz vašu potvrdu. Po uspešnoj instalaciji aplikacija se otvara automatski. Za Bluetooth aplikacija koristi ugrađeni Windows PowerShell.
 
 ### Uređaji
 
@@ -23,6 +23,9 @@ U zasebnom tabu **Wi‑Fi** kliknite **Pronađi mreže**. Shelly skenira mreže 
 Kada Shelly potvrdi vezu, njegova Wi‑Fi IP adresa piše u tabovima **Pregled** i **Wi‑Fi**. Ako se IP promeni, aplikacija traži isti MAC na lokalnoj mreži. Ako je Windows povezan na Shelly pristupnu tačku, vratite računar na ciljnu mrežu dok traje provera. Gen1 skeniranje radi u AP režimu. Za novije uređaje koji zahtevaju HTTPS koristite adresu sa sertifikatom kome Windows veruje ili podržanu BLE RPC vezu.
 
 ### Shelly Cloud
+
+Za novi lokalni uređaj kliknite **Dodaj na Shelly Cloud** na kartici uređaja. Uključite Cloud vezu ako je isključena, pa otvorite **Shelly Smart Control**. Kad uređaj dodate na isti nalog, Shelly Desk ga pronalazi i prikazuje u grupi **Cloud**.
+
 
 U tabu **Shelly Cloud** kliknite **Prijavi se e‑poštom** i dovršite prijavu na Shelly stranici u pregledaču. Aplikacija zatim učitava uređaje čiji ste vlasnik na nalogu. Dugme **Učitaj uređaje** ponavlja preuzimanje liste. Tok prijave koristi Shellyjev OAuth pristup za ličnu upotrebu.
 
@@ -44,17 +47,18 @@ Instalacija se pokreće uz potvrdu sa lokalne mreže ili kompatibilne BLE RPC ve
 
 ### Izgradnja iz koda
 
-Potreban je .NET SDK sa podrškom za .NET 10 i WPF.
+Potreban je .NET SDK sa podrškom za .NET 10.
 
 ~~~powershell
-dotnet publish -c Release -o dist
+dotnet publish ShellyDesk.csproj -c Release -r win-x64 --self-contained false -o dist/windows-x64
+dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o dist/windows-x86
 ~~~
 
 [Gen1 HTTP API](https://shelly-api-docs.shelly.cloud/gen1/) · [Gen2+ Shelly RPC](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Shelly/) · [Bluetooth](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/BLE/) · [Shelly Cloud prijava i komande](https://shelly-api-docs.shelly.cloud/cloud-control-api/real-time-events/)
 
 ## English
 
-Shelly Desk is a Windows application for managing Shelly devices. Copy the entire **dist** folder to the computer and open [ShellyDesk.exe](dist/ShellyDesk.exe). The launcher checks for .NET 10 Desktop Runtime (x64) every time it starts. If the runtime is missing, it asks for permission to download it from Microsoft and install it. Shelly Desk opens automatically after successful installation. The app uses the Windows PowerShell that comes with Windows for Bluetooth.
+Shelly Desk is a Windows application for managing Shelly devices, built with Avalonia UI. Download and extract the Windows x64 or x86 (32-bit) package from [Releases](https://github.com/bojanuzi87/shelly-desk/releases) and open **ShellyDesk.exe**. The launcher checks for .NET 10 Runtime every time it starts. If the runtime is missing, it asks for permission to download it from Microsoft and install it. Shelly Desk opens automatically after successful installation. The app uses the Windows PowerShell that comes with Windows for Bluetooth.
 
 ### Devices
 
@@ -73,6 +77,9 @@ In the **Wi‑Fi** tab, select **Find networks**. The Shelly device scans for ne
 When Shelly confirms the connection, its Wi‑Fi IP address appears in **Overview** and **Wi‑Fi**. If the address changes, Shelly Desk looks for the same MAC address on the local network. If your PC is connected to the Shelly access point, switch it back to the target network while the app checks the connection. Gen1 devices scan in access point mode. For newer devices that require HTTPS, use an address with a certificate Windows trusts or a supported BLE RPC connection.
 
 ### Shelly Cloud
+
+For a new local device, select **Add to Shelly Cloud** on its device card. Enable the Cloud connection if needed, then open **Shelly Smart Control**. Once you add the device to the same account, Shelly Desk finds it and displays it in the **Cloud** group.
+
 
 Select **Sign in with email** in the Shelly Cloud tab and finish signing in on the Shelly website in your browser. The app loads the devices you own on that account. Select **Refresh Cloud devices** to load the list again. This sign-in flow uses Shelly's OAuth access for personal use.
 
@@ -94,17 +101,18 @@ Confirm installation over the local network or a compatible BLE RPC connection. 
 
 ### Build from source
 
-Install the .NET SDK with support for .NET 10 and WPF.
+Install the .NET SDK with support for .NET 10.
 
 ~~~powershell
-dotnet publish -c Release -o dist
+dotnet publish ShellyDesk.csproj -c Release -r win-x64 --self-contained false -o dist/windows-x64
+dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o dist/windows-x86
 ~~~
 
 [Gen1 HTTP API](https://shelly-api-docs.shelly.cloud/gen1/) · [Gen2+ Shelly RPC](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Shelly/) · [Bluetooth](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/BLE/) · [Shelly Cloud sign-in and commands](https://shelly-api-docs.shelly.cloud/cloud-control-api/real-time-events/)
 
 ## Deutsch
 
-Shelly Desk ist eine Windows-Anwendung zur Verwaltung von Shelly-Geräten. Kopiere den gesamten Ordner **dist** auf den Rechner und öffne [ShellyDesk.exe](dist/ShellyDesk.exe). Das Startprogramm prüft bei jedem Start, ob .NET 10 Desktop Runtime (x64) installiert ist. Falls das Paket fehlt, bietet es an, die Laufzeit von Microsoft herunterzuladen und nach deiner Bestätigung zu installieren. Nach erfolgreicher Installation öffnet sich Shelly Desk automatisch. Für Bluetooth nutzt die Anwendung das in Windows enthaltene Windows PowerShell.
+Shelly Desk ist eine Windows-Anwendung zur Verwaltung von Shelly-Geräten mit Avalonia UI. Lade das Windows-Paket für x64 oder x86 (32 Bit) unter [Releases](https://github.com/bojanuzi87/shelly-desk/releases) herunter und entpacke es und öffne **ShellyDesk.exe**. Das Startprogramm prüft bei jedem Start, ob .NET 10 Runtime installiert ist. Falls das Paket fehlt, bietet es an, die Laufzeit von Microsoft herunterzuladen und nach deiner Bestätigung zu installieren. Nach erfolgreicher Installation öffnet sich Shelly Desk automatisch. Für Bluetooth nutzt die Anwendung das in Windows enthaltene Windows PowerShell.
 
 ### Geräte
 
@@ -123,6 +131,9 @@ Wähle im Tab **Wi‑Fi** die Schaltfläche **Netzwerke suchen**. Das Shelly-Ger
 Sobald Shelly die Verbindung bestätigt, steht seine WLAN-IP-Adresse in **Übersicht** und **Wi‑Fi**. Ändert sich die Adresse, sucht Shelly Desk im lokalen Netz nach derselben MAC-Adresse. Falls Windows mit dem Shelly-Zugangspunkt verbunden ist, wechsle während der Verbindungsprüfung zurück ins Zielnetz. Gen1-Geräte suchen im Zugangspunktmodus. Verwende bei neueren Geräten, die HTTPS voraussetzen, eine Adresse mit einem von Windows als vertrauenswürdig eingestuften Zertifikat oder eine unterstützte BLE-RPC-Verbindung.
 
 ### Shelly Cloud
+
+Wähle für ein neues lokales Gerät **Zu Shelly Cloud hinzufügen** auf der Gerätekarte. Aktiviere bei Bedarf die Cloud-Verbindung und öffne **Shelly Smart Control**. Sobald du das Gerät demselben Konto hinzufügst, erscheint es in Shelly Desk in der Gruppe **Cloud**.
+
 
 Wähle im Shelly-Cloud-Tab **Per E-Mail anmelden** und schließe die Anmeldung auf der Shelly-Website im Browser ab. Shelly Desk lädt die Geräte, die dir auf diesem Konto gehören. Mit **Cloud-Geräte aktualisieren** rufst du die Liste erneut ab. Die Anmeldung nutzt Shellys OAuth-Zugang für den persönlichen Gebrauch.
 
@@ -144,10 +155,11 @@ Bestätige die Installation über das lokale Netzwerk oder eine kompatible BLE-R
 
 ### Aus dem Quellcode erstellen
 
-Installiere das .NET SDK mit Unterstützung für .NET 10 und WPF.
+Installiere das .NET SDK mit Unterstützung für .NET 10.
 
 ~~~powershell
-dotnet publish -c Release -o dist
+dotnet publish ShellyDesk.csproj -c Release -r win-x64 --self-contained false -o dist/windows-x64
+dotnet publish ShellyDesk.csproj -c Release -r win-x86 --self-contained false -o dist/windows-x86
 ~~~
 
 [Gen1 HTTP API](https://shelly-api-docs.shelly.cloud/gen1/) · [Gen2+ Shelly RPC](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Shelly/) · [Bluetooth](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/BLE/) · [Shelly Cloud – Anmeldung und Befehle](https://shelly-api-docs.shelly.cloud/cloud-control-api/real-time-events/)

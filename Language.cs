@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
-using System.Windows.Markup;
+using Avalonia.Markup.Xaml;
 
 namespace ShellyDesk;
 
@@ -57,7 +57,6 @@ internal static class Lang
         string.Format(Culture, T(source.Format), source.GetArguments());
 }
 
-[MarkupExtensionReturnType(typeof(string))]
 public sealed class UiExtension(string text) : MarkupExtension
 {
     public override object ProvideValue(IServiceProvider serviceProvider) => Lang.T(text);

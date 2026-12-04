@@ -2,27 +2,35 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Avalonia/bin/**;Avalonia/obj/**;.nuget/**;dist*/**</DefaultItemExcludes>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NuGetAudit>false</NuGetAudit>
     <AssemblyName>ShellyDesk</AssemblyName>
-    <Version>1.9.0</Version>
+    <Version>2.0.1</Version>
     <Authors>Bojan Uzelac</Authors>
     <Product>Shelly Desk</Product>
     <ApplicationIcon>Assets/ShellyDesk.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="Launcher/**/*.cs" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <Compile Include="Avalonia/*.cs;ShellyDevice*.cs;Cloud*.cs;Firmware*.cs;DeviceModels.cs;DeviceActivity.cs;Discovery.cs;Bluetooth.cs;DeskErrors.cs;Language.cs;WorkspaceStore.cs;WorkspaceBackup.cs;Scene.cs;ScheduleOverview.cs" />
     <None Update="Bluetooth.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Resource Include="Assets/Devices/*.png" />
-    <Resource Include="Assets/ShellyDesk.ico" />
+    <AvaloniaResource Include="Assets/Devices/*.png" />
+    <AvaloniaResource Include="Assets/ShellyDesk.ico" />
     <EmbeddedResource Include="Translations.json" LogicalName="ShellyDesk.Translations.json" />
   </ItemGroup>
   <Target Name="PublishWindowsLauncher" AfterTargets="Publish"
-          Condition="'$(UseAppHost)' == 'true' and '$(SelfContained)' != 'true' and ('$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64')">
+          Condition="'$(UseAppHost)' == 'true' and '$(SelfContained)' != 'true' and ('$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == 'win-x86')">
     <PropertyGroup>
+      <LauncherArchitecture>x64</LauncherArchitecture>
+      <LauncherArchitecture Condition="'$(RuntimeIdentifier)' == 'win-x86'">x86</LauncherArchitecture>
       <LauncherFramework>$(SystemRoot)\Microsoft.NET\Framework64\v4.0.30319</LauncherFramework>
+      <LauncherFramework Condition="'$(LauncherArchitecture)' == 'x86'">$(SystemRoot)\Microsoft.NET\Framework\v4.0.30319</LauncherFramework>
       <LauncherOutput>$(IntermediateOutputPath)ShellyDesk.Launcher.exe</LauncherOutput>
     </PropertyGroup>
     <ItemGroup>
@@ -47,7 +55,7 @@
       <Output TaskParameter="OutputFile" PropertyName="LauncherAssemblyInfo" />
     </WriteCodeFragment>
     <Csc Sources="Launcher/Program.cs;$(LauncherAssemblyInfo)" References="@(LauncherReference)"
-         OutputAssembly="$(LauncherOutput)" TargetType="winexe" Platform="x64" NoStandardLib="true"
+         OutputAssembly="$(LauncherOutput)" TargetType="winexe" Platform="$(LauncherArchitecture)" NoStandardLib="true"
          NoConfig="true" Optimize="true" UseSharedCompilation="false" Win32Icon="Assets/ShellyDesk.ico" />
     <Copy SourceFiles="$(TargetDir)$(AssemblyName).exe" DestinationFiles="$(PublishDir)ShellyDesk.App.exe" />
     <Copy SourceFiles="$(LauncherOutput)" DestinationFiles="$(PublishDir)ShellyDesk.exe" />
