@@ -2610,5 +2610,6 @@
   "Tražim IPv4 adresu ovog uređaja…": ["Looking up this device’s IPv4 address…", "IPv4-Adresse dieses Geräts wird gesucht…"],
   "Tražim Wi‑Fi mreže…": ["Scanning for Wi‑Fi networks…", "WLAN-Netze werden gesucht…"],
   "Shelly nije pronađen preko IPv4. Računar i uređaj moraju biti na istoj lokalnoj mreži. Ako znaš IPv4 adresu uređaja, dodaj je ručno.": ["The Shelly device could not be reached over IPv4. The computer and the device must be on the same local network. If you know the device’s IPv4 address, add it manually.", "Das Shelly-Gerät war über IPv4 nicht erreichbar. Rechner und Gerät müssen sich im selben lokalen Netzwerk befinden. Wenn die IPv4-Adresse bekannt ist, füge sie manuell hinzu."],
-  "Dostupna je nova verzija {0}.": ["Version {0} is available.", "Version {0} ist verfügbar."]
+  "Dostupna je nova verzija {0}.": ["Version {0} is available.", "Version {0} ist verfügbar."],
+  "Pronađeno Wi‑Fi mreža: {0}": ["Wi‑Fi networks found: {0}", "Gefundene WLAN-Netze: {0}"]
 }

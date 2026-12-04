@@ -4,7 +4,7 @@ public sealed partial class DeskWindow
 {
     private readonly Dictionary<ShellyDevice, DateTimeOffset> nextLanRecovery = [];
 
-    private async Task VerifyWifiLanDevice(ShellyDevice device, CancellationToken token)
+    private async Task VerifyLanDevice(ShellyDevice device, CancellationToken token)
     {
         if (device.IsBluetooth || device.IsCloud) return;
         if (!device.NeedsIpv4Recovery)

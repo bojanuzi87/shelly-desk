@@ -324,16 +324,17 @@ public sealed partial class DeskWindow : Window
 
     private async Task ReadDevice(ShellyDevice device, CancellationToken token, bool identify, bool reportStatus = true)
     {
-        if (device.NeedsIpv4Recovery) await RequireLanIpv4(device, token);
         var oldChannels = device.Channels(samples.GetValueOrDefault(device));
         if (identify && !device.IsCloud)
         {
-            await device.IdentifyAsync(token);
+            if (device.IsBluetooth) await device.IdentifyAsync(token);
+            else await VerifyLanDevice(device, token);
             await device.ReadNameAsync(token);
             await device.ReadCapabilitiesAsync(token);
             try { await device.ReadCloudSettingAsync(token); }
             catch (Exception ex) when (!token.IsCancellationRequested && ex is HttpRequestException or DeskOperationException) { }
         }
+        else if (device.NeedsIpv4Recovery) await RequireLanIpv4(device, token);
         if (await device.StatusAsync(token) is not JsonObject report)
             throw new DeskOperationException(Lang.T("Uređaj nije vratio status."));
         samples[device] = report;

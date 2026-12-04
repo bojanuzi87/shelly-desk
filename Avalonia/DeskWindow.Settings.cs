@@ -38,7 +38,7 @@ public sealed partial class DeskWindow
             WifiNetwork[] found = demo ? [new("Kućna mreža", -52, 4, 6), new("Gosti", -75, 4, 11)] : [];
             if (!demo)
             {
-                await VerifyWifiLanDevice(device, token);
+                await VerifyLanDevice(device, token);
                 var read = false;
                 await WithDeviceLogin(device, async () =>
                 {
@@ -63,6 +63,7 @@ public sealed partial class DeskWindow
                     strength, Text(network.Channel?.ToString() ?? "—", 13), Text(network.Security, 13));
                 return new ListBoxItem { Content = line, Tag = network };
             }).ToArray();
+            Status(Lang.F($"Pronađeno Wi‑Fi mreža: {found.Length}"));
         }, message: "Tražim Wi‑Fi mreže…"), "primary"));
         panel.Children.Add(WifiRow(Text(Lang.T("Mreža (SSID)"), 12, "eyebrow"),
             Text(Lang.T("Jačina signala"), 12, "eyebrow"), Text(Lang.T("Kanal"), 12, "eyebrow"),
@@ -76,7 +77,7 @@ public sealed partial class DeskWindow
             var target = ssid.Text?.Trim() ?? "";
             var secret = password.Text ?? "";
             ShellyDevice.ValidateWifi(target, secret, (networks.SelectedItem as ListBoxItem)?.Tag as WifiNetwork);
-            await VerifyWifiLanDevice(device, token);
+            await VerifyLanDevice(device, token);
             await device.SetWifiAsync(target, secret, token);
             password.Text = "";
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
