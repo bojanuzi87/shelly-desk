@@ -11,7 +11,7 @@ AutoReqProv:    no
 Requires:       glibc, libgcc, libstdc++, libicu, openssl-libs, krb5-libs, zlib-ng-compat
 Requires:       libX11, libXext, libICE, libSM, fontconfig, mesa-libGL
 Requires:       ca-certificates, tzdata, xdg-utils
-Recommends:     bluez, python3-dbus, libnotify
+Recommends:     bluez, python3-dbus, libnotify, polkit
 
 %description
 Discover, configure and control Shelly devices from a Linux desktop.

@@ -27,7 +27,7 @@ jobs:
       - name: Install Linux desktop dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool libx11-6 libice6 libsm6 libfontconfig1 python3-dbus rpm desktop-file-utils
+          sudo apt-get install -y xvfb xauth xdotool libx11-6 libice6 libsm6 libfontconfig1 python3-dbus rpm desktop-file-utils pkexec
       - name: Build and verify the portable package
         env:
           ARCH: ${{ matrix.arch }}
@@ -43,18 +43,25 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           sh linux/package.sh "$ARCH"
-          sudo apt-get install -y --no-install-recommends "$PWD"/linux/dist/*.deb
-          desktop-file-validate /usr/share/applications/shelly-desk.desktop
-          sh linux/smoke.sh /usr/bin/shelly-desk
-          docker run --rm -v "$PWD/linux/dist:/packages:ro" -v "$PWD/linux/smoke.sh:/smoke.sh:ro" fedora:44 sh -ec '
-            dnf -y install xorg-x11-server-Xvfb xorg-x11-xauth xdotool desktop-file-utils /packages/*.rpm
-            desktop-file-validate /usr/share/applications/shelly-desk.desktop
-            sh /smoke.sh /usr/bin/shelly-desk
+          case "$ARCH" in x64) deb_arch=amd64; rpm_arch=x86_64 ;; arm64) deb_arch=arm64; rpm_arch=aarch64 ;; esac
+          baseline="$RUNNER_TEMP/shelly-baseline"
+          mkdir "$baseline"
+          base_url=https://github.com/bojanuzi87/shelly-desk/releases/download/v2.0.9
+          curl -fsSL "$base_url/shelly-desk_2.0.9_$deb_arch.deb" -o "$baseline/previous.deb"
+          curl -fsSL "$base_url/shelly-desk-2.0.9-1.$rpm_arch.rpm" -o "$baseline/previous.rpm"
+          sudo sh linux/smoke-upgrade.sh deb "$baseline/previous.deb" "$PWD"/linux/dist/*.deb linux/apply-update.sh
+          mkdir "$RUNNER_TEMP/shelly-checks"
+          cp linux/smoke.sh linux/smoke-upgrade.sh linux/apply-update.sh "$RUNNER_TEMP/shelly-checks/"
+          docker run --rm -v "$PWD/linux/dist:/packages:ro" -v "$baseline:/baseline:ro" \
+            -v "$RUNNER_TEMP/shelly-checks:/checks:ro" fedora:44 sh -ec '
+            dnf -y install xorg-x11-server-Xvfb xorg-x11-xauth xdotool desktop-file-utils polkit
+            sh /checks/smoke-upgrade.sh rpm /baseline/previous.rpm /packages/*.rpm /checks/apply-update.sh
           '
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-installers-${{ matrix.arch }}
+          name: linux-packages-${{ matrix.arch }}
           path: |
             linux/dist/*.deb
             linux/dist/*.rpm
+            linux/dist/*.tar.gz
           if-no-files-found: error

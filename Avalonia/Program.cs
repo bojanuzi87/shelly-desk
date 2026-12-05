@@ -14,6 +14,8 @@ internal static class Program
 {
     internal static string[]? ActivationArguments { get; private set; }
     internal static bool UpdateFailed { get; private set; }
+    internal static bool LinuxRestartRequested { get; set; }
+    internal static bool LinuxUpdateInstalled { get; private set; }
     private static string[]? restartPreviousArguments;
 
     [STAThread]
@@ -42,6 +44,7 @@ internal static class Program
             else
             {
                 UpdateFailed = args.Contains("--update-failed");
+                LinuxUpdateInstalled = OperatingSystem.IsLinux() && args.Contains("--linux-update-installed");
                 BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
             }
         }
@@ -51,6 +54,7 @@ internal static class Program
         }
         finally { instance.ReleaseMutex(); }
         if (restartPreviousArguments is { } previous) AppUpdates.RestartPrevious(previous);
+        else if (LinuxRestartRequested) LinuxAppUpdates.Restart();
     }
 
     internal static void CompleteActivation(IClassicDesktopStyleApplicationLifetime desktop, Window window)

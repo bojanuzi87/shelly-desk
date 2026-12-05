@@ -56,7 +56,14 @@ public sealed partial class DeskWindow : Window
         timer.Tick += Tick;
         timer.Start();
         Closing += InstallAppUpdateOnClose;
-        Closed += (_, _) => { timer.Stop(); lifetime.Cancel(); StopTray(); windowsAlerts.Dispose(); };
+        Closed += (_, _) =>
+        {
+            timer.Stop();
+            lifetime.Cancel();
+            downloadedLinuxUpdate?.Dispose();
+            StopTray();
+            windowsAlerts.Dispose();
+        };
         Opened += async (_, _) =>
         {
             StartTray();

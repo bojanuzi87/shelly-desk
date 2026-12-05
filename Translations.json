@@ -2647,5 +2647,11 @@
   "Provera HTTPS sertifikata uređaja nije uspela. Koristite adresu sa pouzdanim sertifikatom ili Bluetooth.": ["The device’s HTTPS certificate could not be verified. Use an address with a trusted certificate or connect over Bluetooth.", "Das HTTPS-Zertifikat des Geräts konnte nicht geprüft werden. Verwende eine Adresse mit einem vertrauenswürdigen Zertifikat oder Bluetooth."],
   "Sistem je odbio pristup potrebnom resursu.": ["The system denied access to the required resource.", "Das System hat den Zugriff auf die benötigte Ressource verweigert."],
   "Sistem nije mogao da izvrši traženu radnju.": ["The system could not complete the requested action.", "Das System konnte den angeforderten Vorgang nicht ausführen."],
-  "Bluetooth pomoćni proces nije pokrenut.": ["The Bluetooth helper did not start.", "Der Bluetooth-Hilfsprozess wurde nicht gestartet."]
+  "Bluetooth pomoćni proces nije pokrenut.": ["The Bluetooth helper did not start.", "Der Bluetooth-Hilfsprozess wurde nicht gestartet."],
+  "Linux ažuriranje zahteva sistemsku autorizaciju preko Polkit-a.": ["Linux updates require system authorization through Polkit.", "Linux-Updates benötigen eine Systemautorisierung über Polkit."],
+  "Instalacija Linux ažuriranja nije pokrenuta.": ["The Linux update installer did not start.", "Das Linux-Update wurde nicht gestartet."],
+  "Instalacija Linux ažuriranja nije potvrđena.": ["The Linux update installation could not be verified.", "Die Installation des Linux-Updates konnte nicht bestätigt werden."],
+  "Shelly Desk {0} je preuzet. Instalacija počinje kada se tekuća radnja završi.": ["Shelly Desk {0} has been downloaded. Installation starts when the current operation finishes.", "Shelly Desk {0} wurde heruntergeladen. Die Installation beginnt nach dem laufenden Vorgang."],
+  "Potvrdi sistemsku autorizaciju za instalaciju ažuriranja.": ["Approve the system authorization to install the update.", "Bestätige die Systemautorisierung, um das Update zu installieren."],
+  "Instalacija je otkazana. Ponovi je kroz Ažuriranje programa.": ["Installation was canceled. Retry it from Application update.", "Die Installation wurde abgebrochen. Versuche es über die Programmaktualisierung erneut."]
 }

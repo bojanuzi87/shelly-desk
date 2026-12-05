@@ -8,13 +8,15 @@ public sealed partial class DeskWindow
     private static readonly TimeSpan AppUpdateInterval = TimeSpan.FromHours(6);
     private DateTimeOffset nextAppUpdate = DateTimeOffset.MaxValue;
     private PreparedAppUpdate? preparedAppUpdate;
+    private DownloadedLinuxUpdate? downloadedLinuxUpdate;
+    private bool linuxInstallPending;
     private bool checkingAppUpdate, restartWhenIdle, installOnExit, applyingAppUpdate;
 
     private void StartAppUpdateChecks()
     {
         if (Program.UpdateFailed)
             Status(Lang.T("Ažuriranje nije pokrenuto. Prethodna verzija je dostupna."), true);
-        else if (Program.ActivationArguments is not null)
+        else if (Program.ActivationArguments is not null || Program.LinuxUpdateInstalled)
             Status(Lang.F($"Shelly Desk je ažuriran na {AppUpdates.InstalledVersion.ToString(3)}."));
 
         if (!demo && (AppUpdates.IsInstalled || AppUpdates.CanCheckLinux))
@@ -24,7 +26,11 @@ public sealed partial class DeskWindow
     private void PollAppUpdates()
     {
         if (applyingAppUpdate || lifetime.IsCancellationRequested || busy || OwnedWindows.Any(window => window.IsVisible)) return;
-        if (preparedAppUpdate is { } update)
+        if (downloadedLinuxUpdate is { } linuxUpdate)
+        {
+            if (linuxInstallPending) _ = InstallLinuxUpdate(linuxUpdate);
+        }
+        else if (preparedAppUpdate is { } update)
         {
             if (restartWhenIdle) RestartForAppUpdate(update);
         }
@@ -43,6 +49,12 @@ public sealed partial class DeskWindow
         if (checkingAppUpdate)
         {
             Status(Lang.T("Provera ili preuzimanje ažuriranja je u toku."));
+            return;
+        }
+        if (downloadedLinuxUpdate is not null)
+        {
+            linuxInstallPending = true;
+            PollAppUpdates();
             return;
         }
         if (preparedAppUpdate is null) await UpdateApplication(true);
@@ -69,7 +81,8 @@ public sealed partial class DeskWindow
             }
             AppUpdateGlyph.Classes.Add("update-available");
             ToolTip.SetTip(AppUpdateCommand, Lang.F($"Dostupna je nova verzija {release.Version}."));
-            if (AppUpdates.CanCheckLinux)
+            var linuxFormat = LinuxAppUpdates.InstalledFormat;
+            if (AppUpdates.CanCheckLinux && linuxFormat is null)
             {
                 if (requested)
                 {
@@ -89,8 +102,23 @@ public sealed partial class DeskWindow
                 if (!lifetime.IsCancellationRequested && checkingAppUpdate && !busy)
                     Status(Lang.F($"Preuzimam Shelly Desk {release.Version} · {value}%"));
             });
-            preparedAppUpdate = await AppUpdates.PrepareAsync(release, progress.Report, lifetime.Token);
-            Status(Lang.F($"Shelly Desk {release.Version} je spreman. Otvori Ažuriranje programa."));
+            if (linuxFormat is { } format)
+            {
+                downloadedLinuxUpdate = await LinuxAppUpdates.DownloadAsync(release, format, progress.Report, lifetime.Token);
+                if (lifetime.IsCancellationRequested)
+                {
+                    downloadedLinuxUpdate.Dispose();
+                    downloadedLinuxUpdate = null;
+                    return;
+                }
+                linuxInstallPending = true;
+                Status(Lang.F($"Shelly Desk {release.Version} je preuzet. Instalacija počinje kada se tekuća radnja završi."));
+            }
+            else
+            {
+                preparedAppUpdate = await AppUpdates.PrepareAsync(release, progress.Report, lifetime.Token);
+                Status(Lang.F($"Shelly Desk {release.Version} je spreman. Otvori Ažuriranje programa."));
+            }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception ex)
@@ -101,9 +129,29 @@ public sealed partial class DeskWindow
         finally
         {
             checkingAppUpdate = false;
-            if (preparedAppUpdate is null) AppUpdateCommand.Classes.Remove("current");
+            if (preparedAppUpdate is null && downloadedLinuxUpdate is null) AppUpdateCommand.Classes.Remove("current");
         }
     }
+
+    private Task InstallLinuxUpdate(DownloadedLinuxUpdate update) => Run(async _ =>
+    {
+        applyingAppUpdate = true;
+        linuxInstallPending = false;
+        Status(Lang.T("Potvrdi sistemsku autorizaciju za instalaciju ažuriranja."));
+        try
+        {
+            Save();
+            if (!await LinuxAppUpdates.InstallAsync(update))
+            {
+                Status(Lang.T("Instalacija je otkazana. Ponovi je kroz Ažuriranje programa."));
+                return;
+            }
+            Program.LinuxRestartRequested = true;
+        }
+        catch (Exception ex) { ReportUpdateError(ex); }
+        finally { applyingAppUpdate = false; }
+        if (Program.LinuxRestartRequested) Close();
+    }, false);
 
     private async Task ShowAppUpdateOptions(PreparedAppUpdate update)
     {
@@ -145,6 +193,11 @@ public sealed partial class DeskWindow
 
     private void InstallAppUpdateOnClose(object? sender, WindowClosingEventArgs e)
     {
+        if (applyingAppUpdate && downloadedLinuxUpdate is not null)
+        {
+            e.Cancel = true;
+            return;
+        }
         if (!e.Cancel && installOnExit && !applyingAppUpdate && preparedAppUpdate is { } update)
         {
             applyingAppUpdate = true;

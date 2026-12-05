@@ -58,13 +58,14 @@ internal static partial class AppUpdates
         response.EnsureSuccessStatusCode();
         var linux = OperatingSystem.IsLinux();
         return ParsePlatformRelease(JsonNode.Parse(await response.Content.ReadAsStringAsync(token)), InstalledVersion,
-            linux ? LinuxArchitecture : ArchitectureName, linux);
+            linux ? LinuxArchitecture : ArchitectureName, linux, LinuxAppUpdates.InstalledFormat);
     }
 
     internal static AppRelease? ParseRelease(JsonNode? metadata, Version current, string? architecture) =>
         ParsePlatformRelease(metadata, current, architecture, false);
 
-    private static AppRelease? ParsePlatformRelease(JsonNode? metadata, Version current, string? architecture, bool linux)
+    internal static AppRelease? ParsePlatformRelease(JsonNode? metadata, Version current, string? architecture, bool linux,
+        LinuxPackageFormat? format = null)
     {
         var tag = metadata.Str("tag_name");
         if ((linux ? architecture is not ("x64" or "arm64") : architecture is not ("x86" or "x64")) ||
@@ -72,7 +73,13 @@ internal static partial class AppUpdates
             tag is null || !ReleaseTag().IsMatch(tag) || !Version.TryParse(tag[1..], out var version) ||
             new Version(version.Major, version.Minor, version.Build, 0) <= current) return null;
 
-        var file = linux ? $"ShellyDesk-{tag[1..]}-linux-{architecture}.tar.gz" : $"ShellyDesk-{tag[1..]}-win-{architecture}.zip";
+        var file = format switch
+        {
+            LinuxPackageFormat.Deb => $"shelly-desk_{tag[1..]}_{(architecture == "x64" ? "amd64" : "arm64")}.deb",
+            LinuxPackageFormat.Rpm => $"shelly-desk-{tag[1..]}-1.{(architecture == "x64" ? "x86_64" : "aarch64")}.rpm",
+            _ when linux => $"ShellyDesk-{tag[1..]}-linux-{architecture}.tar.gz",
+            _ => $"ShellyDesk-{tag[1..]}-win-{architecture}.zip"
+        };
         var expected = new Uri($"https://github.com/{Repository}/releases/download/{tag}/{file}");
         var entry = (metadata.At("assets") as JsonArray)?.FirstOrDefault(item => item.Str("name") == file && item.Str("state") == "uploaded");
         if (linux && entry is null) return null;
@@ -113,7 +120,7 @@ internal static partial class AppUpdates
         }
     }
 
-    private static async Task DownloadAsync(AppRelease release, string destination, Action<int> progress, CancellationToken token)
+    internal static async Task DownloadAsync(AppRelease release, string destination, Action<int> progress, CancellationToken token)
     {
         using var response = await Http.GetAsync(release.Archive, HttpCompletionOption.ResponseHeadersRead, token);
         response.EnsureSuccessStatusCode();
