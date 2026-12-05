@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Shelly Desk
+Comment=Manage Shelly devices
+Exec=shelly-desk
+Icon=shelly-desk
+Terminal=false
+Categories=Utility;

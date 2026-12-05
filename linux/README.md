@@ -1,6 +1,22 @@
 # Shelly Desk za Linux
 
-Izaberi paket `linux-x64` za 64-bitni Intel/AMD ili `linux-arm64` za 64-bitni ARM. Paketi uključuju .NET 10, potrebne datoteke aplikacije i pomoćni program za Bluetooth.
+Paketi uključuju .NET 10, datoteke aplikacije i pomoćni program za Bluetooth. Izaberi `amd64` ili `x86_64` za 64-bitni Intel/AMD, odnosno `arm64` ili `aarch64` za 64-bitni ARM.
+
+## Instalacioni paketi
+
+Na Ubuntu ili Debian instaliraj odgovarajući `.deb`. Na Fedori koristi `.rpm`. Primeri za Intel/AMD:
+
+```sh
+sudo apt install ./shelly-desk_2.0.9_amd64.deb
+# Fedora
+sudo dnf install ./shelly-desk-2.0.9-1.x86_64.rpm
+```
+
+Otvori **Shelly Desk** iz menija aplikacija ili pokreni `shelly-desk` u terminalu. Za prelazak na novu verziju instaliraj noviji paket istim postupkom.
+
+## Prenosni paket
+
+Izaberi `linux-x64` za Intel/AMD ili `linux-arm64` za ARM.
 
 ```sh
 mkdir -p ShellyDesk
@@ -34,4 +50,4 @@ Profil se čuva u `~/.local/share/ShellyDesk/Avalonia` ili ispod `XDG_DATA_HOME`
 
 ## Izgradnja iz koda
 
-Uz .NET 10 SDK možeš da napraviš paket komandom `sh linux/build.sh`. Za drugu arhitekturu navedi `x64` ili `arm64`. Paketi se upisuju u `linux/dist`.
+Uz .NET 10 SDK možeš da napraviš prenosni paket komandom `sh linux/build.sh`. Za drugu arhitekturu navedi `x64` ili `arm64`. Na računaru sa `dpkg-deb` i `rpmbuild` zatim pokreni `sh linux/package.sh` za DEB i RPM. Paketi se upisuju u `linux/dist`.

@@ -27,24 +27,34 @@ jobs:
       - name: Install Linux desktop dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool libx11-6 libice6 libsm6 libfontconfig1 python3-dbus
+          sudo apt-get install -y xvfb xauth xdotool libx11-6 libice6 libsm6 libfontconfig1 python3-dbus rpm desktop-file-utils
       - name: Build and verify the portable package
         env:
           ARCH: ${{ matrix.arch }}
         run: |
           sh linux/build.sh "$ARCH"
-          python3 -m py_compile "linux/dist/linux-$ARCH/shelly_ble.py"
+          PYTHONPYCACHEPREFIX="$RUNNER_TEMP/pycache" python3 -m py_compile "linux/dist/linux-$ARCH/shelly_ble.py"
           mkdir "$RUNNER_TEMP/shelly-smoke"
           tar -xzf linux/dist/ShellyDesk-*-"linux-$ARCH".tar.gz -C "$RUNNER_TEMP/shelly-smoke"
           cd "$RUNNER_TEMP/shelly-smoke"
-          xvfb-run -a bash -euc '
-            ./ShellyDesk --demo >demo.log 2>&1 &
-            app=$!
-            trap "kill $app 2>/dev/null || true; cat demo.log" EXIT
-            for attempt in $(seq 1 30); do
-              kill -0 "$app"
-              if xdotool search --onlyvisible --pid "$app" --name "^Shelly Desk" >/dev/null; then exit 0; fi
-              sleep 1
-            done
-            exit 1
+          sh "$GITHUB_WORKSPACE/linux/smoke.sh" ./ShellyDesk
+      - name: Build and verify Linux installation packages
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          sh linux/package.sh "$ARCH"
+          sudo apt-get install -y --no-install-recommends "$PWD"/linux/dist/*.deb
+          desktop-file-validate /usr/share/applications/shelly-desk.desktop
+          sh linux/smoke.sh /usr/bin/shelly-desk
+          docker run --rm -v "$PWD/linux/dist:/packages:ro" -v "$PWD/linux/smoke.sh:/smoke.sh:ro" fedora:44 sh -ec '
+            dnf -y install xorg-x11-server-Xvfb xorg-x11-xauth xdotool desktop-file-utils /packages/*.rpm
+            desktop-file-validate /usr/share/applications/shelly-desk.desktop
+            sh /smoke.sh /usr/bin/shelly-desk
           '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-installers-${{ matrix.arch }}
+          path: |
+            linux/dist/*.deb
+            linux/dist/*.rpm
+          if-no-files-found: error
