@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 import sys
 import time
 
@@ -21,6 +22,64 @@ BTHOME = "0000fcd2-0000-1000-8000-00805f9b34fb"
 TX = "5f6d4f53-5f52-5043-5f74-785f63746c5f"
 RX = "5f6d4f53-5f52-5043-5f72-785f63746c5f"
 DATA = "5f6d4f53-5f52-5043-5f64-6174615f5f5f"
+SHELLY_COMPANY = 0x0BA9
+BLU_MODELS = {
+    1: ("Shelly BLU Button1", "SBBT-002C"),
+    2: ("Shelly BLU Door/Window", "SBDW-002C"),
+    3: ("Shelly BLU H&T", "SBHT-003C"),
+    5: ("Shelly BLU Motion", "SBMO-003Z"),
+    6: ("Shelly BLU Wall Switch 4", "SBBT-004CEU"),
+    7: ("Shelly BLU RC Button 4", "SBBT-004CUS"),
+    8: ("Shelly BLU TRV", "SBTR-001AEU"),
+    9: ("Shelly BLU Remote", "SBRC-005B"),
+    11: ("Shelly BLU Weather Station", "SBWS-90CM"),
+    12: ("Shelly BLU H&T Display ZB", "SBHT-103C"),
+}
+
+
+def describe_advertisement(info):
+    name = str(info.get("Name", ""))
+    uuids = set(info.get("UUIDs", ())) | set(info.get("ServiceData", {}).keys())
+    manufacturer = info.get("ManufacturerData", {}).get(SHELLY_COMPANY)
+    if "Address" not in info or (
+        not name.lower().startswith("shelly") and not ({RPC, SHELLY_BLU} & uuids) and manufacturer is None
+    ):
+        return None
+
+    data = bytes(manufacturer) if manufacturer is not None else b""
+    model = None
+    rpc_flag = None
+    while data:
+        kind = data[0]
+        length = {1: 2, 10: 6, 11: 2}.get(kind)
+        if length is None or len(data) <= length:
+            break
+        if kind == 1:
+            rpc_flag = bool(data[1] & 4)
+        elif kind == 11:
+            model = BLU_MODELS.get(int.from_bytes(data[1:3], "little"))
+        data = data[length + 1:]
+    generic_rpc = (name.lower().startswith("shelly") and model is None and not ({SHELLY_BLU, BTHOME} & uuids)
+                   and not re.match(r"^Shelly[ _-]*BLU", name, re.IGNORECASE))
+    return {
+        "address": str(info["Address"]),
+        "name": name or (model[0] if model else "Shelly BLE"),
+        "model": model[1] if model else None,
+        "rpc": RPC in uuids or (rpc_flag if rpc_flag is not None else generic_rpc),
+    }
+
+
+def collect_advertisements(objects, adapter, baseline, devices):
+    for path, entry in objects.items():
+        info = entry.get(DEVICE, {})
+        if info.get("Adapter") != adapter:
+            continue
+        prior = baseline.get(path, {}).get(DEVICE, {})
+        if (path in baseline and "RSSI" not in info and not info.get("Connected") and
+                all(info.get(field) == prior.get(field) for field in ("ManufacturerData", "ServiceData"))):
+            continue
+        if (device := describe_advertisement(info)) is not None:
+            devices[device["address"]] = device
 
 
 class Bluez:
@@ -42,7 +101,8 @@ class Bluez:
         return self.call(self.manager.GetManagedObjects)
 
     def scan(self):
-        adapters = [(path, interface[ADAPTER]) for path, interface in self.objects().items() if ADAPTER in interface]
+        baseline = self.objects()
+        adapters = [(path, interface[ADAPTER]) for path, interface in baseline.items() if ADAPTER in interface]
         if not adapters:
             raise ValueError("SHELLY_LINUX_BLE_NO_ADAPTER")
         path, details = next(((p, d) for p, d in adapters if d.get("Powered")), adapters[0])
@@ -56,19 +116,12 @@ class Bluez:
         self.call(adapter.SetDiscoveryFilter, dbus.Dictionary({"Transport": "le"}, signature="sv"))
         self.call(adapter.StartDiscovery)
         try:
-            time.sleep(min(6, max(0, self.deadline - time.monotonic() - 0.5)))
-            devices = []
-            for entry in self.objects().values():
-                info = entry.get(DEVICE, {})
-                if info.get("Adapter") != path or "RSSI" not in info:
-                    continue
-                name = str(info.get("Name", ""))
-                uuids = set(info.get("UUIDs", ())) | set(info.get("ServiceData", {}).keys())
-                if not name.lower().startswith("shelly") and not ({RPC, SHELLY_BLU} & uuids):
-                    continue
-                rpc = RPC in uuids or (name.lower().startswith("shelly") and not ({SHELLY_BLU, BTHOME} & uuids))
-                devices.append({"address": str(info["Address"]), "name": name or "Shelly BLE", "rpc": rpc})
-            return devices
+            devices = {}
+            end = min(time.monotonic() + 8, self.deadline - 0.5)
+            while time.monotonic() < end:
+                collect_advertisements(self.objects(), path, baseline, devices)
+                time.sleep(min(0.35, max(0, end - time.monotonic())))
+            return list(devices.values())
         finally:
             try:
                 adapter.StopDiscovery(timeout=1)

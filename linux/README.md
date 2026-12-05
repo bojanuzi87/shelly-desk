@@ -7,9 +7,9 @@ Paketi uključuju .NET 10, datoteke aplikacije i pomoćni program za Bluetooth. 
 Na Ubuntu ili Debian instaliraj odgovarajući `.deb`. Na Fedori koristi `.rpm`. Primeri za Intel/AMD:
 
 ```sh
-sudo apt install ./shelly-desk_2.0.10_amd64.deb
+sudo apt install ./shelly-desk_2.0.11_amd64.deb
 # Fedora
-sudo dnf install ./shelly-desk-2.0.10-1.x86_64.rpm
+sudo dnf install ./shelly-desk-2.0.11-1.x86_64.rpm
 ```
 
 Otvori **Shelly Desk** iz menija aplikacija ili pokreni `shelly-desk` u terminalu.
@@ -20,7 +20,7 @@ Izaberi `linux-x64` za Intel/AMD ili `linux-arm64` za ARM.
 
 ```sh
 mkdir -p ShellyDesk
-tar -xzf ShellyDesk-2.0.10-linux-x64.tar.gz -C ShellyDesk
+tar -xzf ShellyDesk-2.0.11-linux-x64.tar.gz -C ShellyDesk
 cd ShellyDesk
 ./ShellyDesk
 ```

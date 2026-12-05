@@ -38,6 +38,10 @@ jobs:
           tar -xzf linux/dist/ShellyDesk-*-"linux-$ARCH".tar.gz -C "$RUNNER_TEMP/shelly-smoke"
           cd "$RUNNER_TEMP/shelly-smoke"
           sh "$GITHUB_WORKSPACE/linux/smoke.sh" ./ShellyDesk
+      - name: Verify the device list and Bluetooth discovery
+        run: |
+          xvfb-run -a dotnet run --project linux/tests/DeviceListSmoke.csproj
+          PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 linux/tests/bluetooth_smoke.py
       - name: Build and verify Linux installation packages
         env:
           ARCH: ${{ matrix.arch }}

@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -38,6 +39,7 @@ public sealed partial class DeskWindow : Window
         InitializeComponent();
         if (Design.IsDesignMode) return;
         Icon = AvaloniaApp.DeskIcon();
+        Devices.ItemTemplate = new FuncDataTemplate<DeviceListEntry>((entry, _) => entry is null ? null : BuildDeviceListEntry(entry));
         Load();
         if (!demo) WindowState = WindowState.Maximized;
         rendering = true;
@@ -186,9 +188,17 @@ public sealed partial class DeskWindow : Window
         RenderPage();
     }
 
-    private readonly Dictionary<ShellyDevice, (ListBoxItem Item, Action Update)> deviceRows = [];
-    private readonly Dictionary<string, ListBoxItem> groupRows = [];
-    private ListBoxItem[] visibleDeviceRows = [];
+    private sealed class DeviceListEntry(string group, ShellyDevice? device = null)
+    {
+        public string Group { get; } = group;
+        public ShellyDevice? Device { get; } = device;
+        public bool IsDevice => Device is not null;
+        public Action? Refresh { get; set; }
+    }
+
+    private readonly Dictionary<ShellyDevice, DeviceListEntry> deviceRows = [];
+    private readonly Dictionary<string, DeviceListEntry> groupRows = [];
+    private DeviceListEntry[] visibleDeviceRows = [];
     private string? renderedFilter;
 
     private void RefreshList()
@@ -203,26 +213,21 @@ public sealed partial class DeskWindow : Window
             var matches = devices.Where(device => (filter == "all" || device.TransportKey == filter) &&
                 (term.Length == 0 || $"{device.Name} {device.ModelLabel} {device.ListConnection}".Contains(term, StringComparison.OrdinalIgnoreCase)))
                 .OrderBy(item => item.ConnectionGroupOrder).ThenByDescending(item => item.Favorite).ThenBy(item => item.Name);
-            var visible = new List<ListBoxItem>();
+            var visible = new List<DeviceListEntry>();
             foreach (var group in matches.GroupBy(item => item.ConnectionGroup))
             {
                 if (!groupRows.TryGetValue(group.Key, out var heading))
                 {
-                    heading = new ListBoxItem
-                    {
-                        IsEnabled = false,
-                        Focusable = false,
-                        Content = new TextBlock { Text = group.Key, Classes = { "eyebrow" }, Margin = new(4, 8, 0, 0) }
-                    };
+                    heading = new DeviceListEntry(group.Key);
                     groupRows[group.Key] = heading;
                 }
                 visible.Add(heading);
                 foreach (var device in group)
                 {
                     if (!deviceRows.TryGetValue(device, out var row))
-                        deviceRows[device] = row = DeviceRow(device);
-                    row.Update();
-                    visible.Add(row.Item);
+                        deviceRows[device] = row = new DeviceListEntry(group.Key, device);
+                    row.Refresh?.Invoke();
+                    visible.Add(row);
                 }
             }
 
@@ -231,7 +236,8 @@ public sealed partial class DeskWindow : Window
                 visibleDeviceRows = visible.ToArray();
                 Devices.ItemsSource = visibleDeviceRows;
             }
-            Devices.SelectedItem = TabBand.IsVisible ? visibleDeviceRows.FirstOrDefault(row => row.Tag == selected) : null;
+            Devices.SelectedItem = TabBand.IsVisible && selected is not null
+                ? visibleDeviceRows.FirstOrDefault(row => row.Device == selected) : null;
             DeviceCount.Text = devices.Count.ToString(CultureInfo.InvariantCulture);
             if (renderedFilter == filter) return;
             renderedFilter = filter;
@@ -246,8 +252,10 @@ public sealed partial class DeskWindow : Window
         finally { rendering = false; }
     }
 
-    private (ListBoxItem Item, Action Update) DeviceRow(ShellyDevice device)
+    private Control BuildDeviceListEntry(DeviceListEntry entry)
     {
+        if (entry.Device is not { } device)
+            return new TextBlock { Text = entry.Group, Classes = { "eyebrow" }, Margin = new(4, 8, 0, 0) };
         var row = new Grid { ColumnDefinitions = new("43,*,12"), ColumnSpacing = 9, Margin = new(4), MinHeight = 50 };
         var panel = new Border { Background = Color("#EAF0FB"), CornerRadius = new(10), Width = 43, Height = 43 };
         var text = new StackPanel { Spacing = 3 };
@@ -263,11 +271,12 @@ public sealed partial class DeskWindow : Window
         var dot = new Border { Width = 8, Height = 8, CornerRadius = new(4), VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center };
         Grid.SetColumn(dot, 2);
         row.Children.Add(panel); row.Children.Add(text); row.Children.Add(dot);
-        var item = new ListBoxItem { Content = row, Tag = device };
         (string?, string)? icon = null;
         bool? online = null;
 
-        return (item, Update);
+        entry.Refresh = Update;
+        Update();
+        return row;
 
         void Update()
         {
@@ -288,7 +297,7 @@ public sealed partial class DeskWindow : Window
             {
                 online = device.Online;
                 dot.Background = Color(online == true ? "#18A47F" : online == false ? "#D16673" : "#A7B8CF");
-                item.Opacity = device.IsOffline ? .65 : 1;
+                row.Opacity = device.IsOffline ? .65 : 1;
             }
         }
     }
@@ -306,7 +315,7 @@ public sealed partial class DeskWindow : Window
 
     private async void SelectDevice(object? sender, SelectionChangedEventArgs e)
     {
-        if (rendering || Devices.SelectedItem is not ListBoxItem { Tag: ShellyDevice device }) return;
+        if (rendering || Devices.SelectedItem is not DeviceListEntry { Device: { } device }) return;
         selected = device;
         state = samples.GetValueOrDefault(device);
         page = "device";
@@ -408,6 +417,11 @@ public sealed partial class DeskWindow : Window
         return Run(async token =>
         {
             var found = await discover(token);
+            if (found.Length == 0)
+            {
+                Status(Lang.F($"Pronađeno uređaja: {0}"));
+                return;
+            }
             var newDevices = found.Where(candidate => !devices.Any(item => item.TransportKey == candidate.TransportKey &&
                 (string.Equals(item.Address, candidate.Address, StringComparison.OrdinalIgnoreCase) || item.SceneKey == candidate.SceneKey))).ToHashSet();
             foreach (var device in found)

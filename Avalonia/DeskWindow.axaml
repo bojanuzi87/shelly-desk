@@ -34,7 +34,14 @@
           <Button Grid.Column="1" Click="ScanBluetooth" Content="Bluetooth" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
         </Grid>
         <StackPanel Grid.Row="4" x:Name="Filters" Orientation="Horizontal" Spacing="2"/>
-        <ListBox Grid.Row="5" x:Name="Devices" Background="Transparent" SelectionChanged="SelectDevice"/>
+        <ListBox Grid.Row="5" x:Name="Devices" Background="Transparent" SelectionChanged="SelectDevice">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="IsEnabled" Value="{Binding IsDevice}"/>
+              <Setter Property="Focusable" Value="{Binding IsDevice}"/>
+            </Style>
+          </ListBox.Styles>
+        </ListBox>
         <Grid Grid.Row="6" ColumnDefinitions="*,Auto" ColumnSpacing="7">
           <TextBox x:Name="NewAddress" PlaceholderText="{loc:Ui 'IP adresa ili naziv hosta'}"/>
           <Button Grid.Column="1" Content="{loc:Ui 'Dodaj'}" Click="AddAddress"/>
