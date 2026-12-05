@@ -17,7 +17,7 @@ public sealed partial class DeskWindow
         else if (Program.ActivationArguments is not null)
             Status(Lang.F($"Shelly Desk je ažuriran na {AppUpdates.InstalledVersion.ToString(3)}."));
 
-        if (!demo && AppUpdates.IsInstalled)
+        if (!demo && (AppUpdates.IsInstalled || AppUpdates.CanCheckLinux))
             nextAppUpdate = DateTimeOffset.UtcNow.Add(Program.UpdateFailed ? AppUpdateInterval : TimeSpan.FromSeconds(4));
     }
 
@@ -35,7 +35,7 @@ public sealed partial class DeskWindow
     private async void CheckAppUpdate(object? sender, RoutedEventArgs e)
     {
         if (applyingAppUpdate) return;
-        if (!AppUpdates.IsInstalled)
+        if (!AppUpdates.IsInstalled && !AppUpdates.CanCheckLinux)
         {
             Status(Lang.T("Ažuriranje je dostupno iz objavljenog Shelly Desk paketa."), true);
             return;
@@ -69,6 +69,20 @@ public sealed partial class DeskWindow
             }
             AppUpdateGlyph.Classes.Add("update-available");
             ToolTip.SetTip(AppUpdateCommand, Lang.F($"Dostupna je nova verzija {release.Version}."));
+            if (AppUpdates.CanCheckLinux)
+            {
+                if (requested)
+                {
+                    var message = new StackPanel { Spacing = 8, Children =
+                    {
+                        Text(Lang.T("Preuzmi novi Linux paket i raspakuj ga u novi folder.")),
+                        new ScrollViewer { MaxHeight = 250, Content = Text(release.Notes ?? Lang.T("Ovo izdanje nema opis izmena.")) }
+                    } };
+                    if (await Confirm($"Shelly Desk {release.Version}", message, Lang.T("Preuzmi Linux paket")))
+                        OpenBrowser(release.Archive.AbsoluteUri);
+                }
+                return;
+            }
 
             IProgress<int> progress = new Progress<int>(value =>
             {

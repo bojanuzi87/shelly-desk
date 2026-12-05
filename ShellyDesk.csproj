@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Avalonia/bin/**;Avalonia/obj/**;.nuget/**;dist*/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Avalonia/bin/**;Avalonia/obj/**;.nuget/**;dist*/**;linux/dist/**</DefaultItemExcludes>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NuGetAudit>false</NuGetAudit>
     <AssemblyName>ShellyDesk</AssemblyName>
-    <Version>2.0.8</Version>
+    <Version>2.0.9</Version>
     <Authors>Bojan Uzelac</Authors>
     <Product>Shelly Desk</Product>
     <ApplicationIcon>Assets/ShellyDesk.ico</ApplicationIcon>
@@ -19,14 +19,17 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
-    <Compile Include="Avalonia/*.cs;ShellyDevice*.cs;Cloud*.cs;Firmware*.cs;DeviceModels.cs;DeviceActivity.cs;Discovery.cs;Bluetooth.cs;DeskErrors.cs;Language.cs;WorkspaceStore.cs;WorkspaceBackup.cs;Scene.cs;ScheduleOverview.cs" />
-    <None Update="Bluetooth.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Include="Avalonia/*.cs;ShellyDevice*.cs;Cloud*.cs;Firmware*.cs;DeviceModels.cs;DeviceActivity.cs;Discovery.cs;Bluetooth.cs;DeskErrors.cs;Language.cs;WorkspaceStore.cs;WorkspaceBackup.cs;Scene.cs;ScheduleOverview.cs;linux/*.cs" />
+    <None Update="Bluetooth.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Condition="!$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))" />
+    <None Update="linux/shelly_ble.py" TargetPath="shelly_ble.py" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Condition="'$(RuntimeIdentifier)' == '' or $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('linux-'))" />
     <AvaloniaResource Include="Assets/Devices/*.png" />
     <AvaloniaResource Include="Assets/ShellyDesk.ico" />
     <EmbeddedResource Include="Translations.json" LogicalName="ShellyDesk.Translations.json" />
   </ItemGroup>
   <Target Name="PublishWindowsLauncher" AfterTargets="Publish"
-          Condition="'$(UseAppHost)' == 'true' and '$(SelfContained)' != 'true' and ('$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == 'win-x86')">
+          Condition="'$(OS)' == 'Windows_NT' and '$(UseAppHost)' == 'true' and '$(SelfContained)' != 'true' and ('$(RuntimeIdentifier)' == '' or '$(RuntimeIdentifier)' == 'win-x64' or '$(RuntimeIdentifier)' == 'win-x86')">
     <PropertyGroup>
       <LauncherArchitecture>x64</LauncherArchitecture>
       <LauncherArchitecture Condition="'$(RuntimeIdentifier)' == 'win-x86'">x86</LauncherArchitecture>

@@ -7,8 +7,7 @@ namespace ShellyDesk;
 
 internal static class Lang
 {
-    private static readonly string PreferenceFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk", "language");
+    private static readonly string PreferenceFile = Path.Combine(WorkspaceStore.UserDataDirectory, "language");
 
     private static readonly Lazy<Dictionary<string, string[]>> Catalog = new(() =>
     {

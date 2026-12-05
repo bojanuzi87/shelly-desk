@@ -83,8 +83,14 @@ public sealed partial class DeskWindow
     private void NotifyDevice(ShellyDevice device, string message, bool warning = false)
     {
         var text = Lang.T(message);
-        if (!demo && TryGetPlatformHandle() is { HandleDescriptor: "HWND" } handle)
-            windowsAlerts.Show(handle.Handle, device.Name, text, warning);
+        if (!demo) _ = ShowDesktopNotification(device.Name, text, warning);
         Status($"{device.Name} · {text}", warning);
+    }
+
+    private Task<bool> ShowDesktopNotification(string title, string message, bool warning)
+    {
+        if (OperatingSystem.IsLinux()) return LinuxDesktop.NotifyAsync(title, message, warning, lifetime.Token);
+        return Task.FromResult(TryGetPlatformHandle() is { HandleDescriptor: "HWND" } handle &&
+            windowsAlerts.Show(handle.Handle, title, message, warning));
     }
 }

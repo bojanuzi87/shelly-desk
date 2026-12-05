@@ -75,8 +75,7 @@ internal static class Program
 
 public sealed partial class AvaloniaApp : Application
 {
-    internal static readonly string Profile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk", "Avalonia");
+    internal static readonly string Profile = Path.Combine(WorkspaceStore.UserDataDirectory, "Avalonia");
     internal static string Preference => Path.Combine(Profile, "language");
     internal static readonly (string Code, string Name, string Flag)[] Languages =
         [("sr-Latn-RS", "Srpski", "FlagSerbian"), ("en-GB", "English", "FlagEnglish"), ("de-DE", "Deutsch", "FlagGerman")];

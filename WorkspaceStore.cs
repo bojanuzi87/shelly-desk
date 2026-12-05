@@ -21,8 +21,10 @@ internal sealed class WorkspaceStore(string directory)
 {
     private readonly string file = Path.Combine(directory, "workspace.json");
     private static readonly JsonSerializerOptions Format = new() { WriteIndented = true };
-    public static WorkspaceStore ForCurrentUser() => new(Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ShellyDesk"));
+    internal static string UserDataDirectory { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+        "ShellyDesk");
+    public static WorkspaceStore ForCurrentUser() => new(UserDataDirectory);
 
     public DeskSettings Load()
     {
@@ -48,13 +50,20 @@ internal sealed class WorkspaceStore(string directory)
     public static string ProtectKey(string key)
     {
         var bytes = Encoding.UTF8.GetBytes(key);
-        try { return Convert.ToBase64String(ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser)); }
+        try
+        {
+            if (OperatingSystem.IsWindows()) return Convert.ToBase64String(ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser));
+            if (OperatingSystem.IsLinux()) return LinuxSecrets.Protect(bytes);
+            throw new PlatformNotSupportedException();
+        }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }
 
     public static string UnprotectKey(string protectedKey)
     {
-        var bytes = ProtectedData.Unprotect(Convert.FromBase64String(protectedKey), null, DataProtectionScope.CurrentUser);
+        var bytes = OperatingSystem.IsWindows()
+            ? ProtectedData.Unprotect(Convert.FromBase64String(protectedKey), null, DataProtectionScope.CurrentUser)
+            : OperatingSystem.IsLinux() ? LinuxSecrets.Unprotect(protectedKey) : throw new PlatformNotSupportedException();
         try { return Encoding.UTF8.GetString(bytes); }
         finally { CryptographicOperations.ZeroMemory(bytes); }
     }

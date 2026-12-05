@@ -30,17 +30,17 @@ public sealed partial class DeskWindow
         }), "primary"));
 
         var notices = Card("Obaveštenja za uređaj", "Obaveštenja se uključuju na kartici pojedinačnog uređaja.");
-        notices.Children.Add(Button(Lang.T("Pošalji probno obaveštenje"), () =>
+        notices.Children.Add(Button(Lang.T("Pošalji probno obaveštenje"), () => _ = Run(async _ =>
         {
             var message = Lang.T("Shelly Desk obaveštenja su spremna.");
-            var sent = TryGetPlatformHandle() is { HandleDescriptor: "HWND" } handle &&
-                windowsAlerts.Show(handle.Handle, "Shelly Desk", message, false);
-            Status(sent ? message : Lang.T("Windows nije prihvatio probno obaveštenje."), !sent);
-        }));
+            var sent = await ShowDesktopNotification("Shelly Desk", message, false);
+            Status(sent ? message : Lang.T("Sistem nije prihvatio probno obaveštenje."), !sent);
+        })));
 
         var network = Card("Mreža");
         var tools = Row();
-        tools.Children.Add(Button(Lang.T("Bluetooth podešavanja Windowsa"), () => OpenBrowser("ms-settings:bluetooth")));
+        if (OperatingSystem.IsWindows())
+            tools.Children.Add(Button(Lang.T("Bluetooth podešavanja Windowsa"), () => OpenBrowser("ms-settings:bluetooth")));
         tools.Children.Add(Button(Lang.T("Pretraži mrežu preko Shelly-ja"), () =>
         {
             var peer = selected is { IsCloud: false, IsBluetooth: false, IsOffline: false, Info.Generation: > 1 }

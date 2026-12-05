@@ -46,17 +46,25 @@ internal static class Bluetooth
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(seconds));
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var start = new ProcessStartInfo(Path.Combine(windows, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
+        var linux = OperatingSystem.IsLinux();
+        var start = new ProcessStartInfo(linux ? "/usr/bin/python3" :
+            Path.Combine(windows, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"))
         {
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
             UseShellExecute = false, CreateNoWindow = true
         };
-        foreach (var argument in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                     "-File", Path.Combine(AppContext.BaseDirectory, "Bluetooth.ps1"), "-Mode", mode,
-                     "-Address", address, "-TimeoutSeconds", Math.Max(5, seconds - 3).ToString() })
+        var timeout = Math.Max(5, seconds - 3).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string[] arguments = linux
+            ? [Path.Combine(AppContext.BaseDirectory, "shelly_ble.py"), mode, address, timeout]
+            : ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+               "-File", Path.Combine(AppContext.BaseDirectory, "Bluetooth.ps1"), "-Mode", mode,
+               "-Address", address, "-TimeoutSeconds", timeout];
+        foreach (var argument in arguments)
             start.ArgumentList.Add(argument);
-        using var process = Process.Start(start) ?? throw new DeskOperationException(Lang.T("Windows Bluetooth pomoćni proces nije pokrenut."));
+        if (linux && !File.Exists(start.FileName))
+            throw new BluetoothTransportException(Lang.T("Linux Bluetooth zahteva Python 3, Python D-Bus i BlueZ."));
+        using var process = Process.Start(start) ?? throw new DeskOperationException(Lang.T("Bluetooth pomoćni proces nije pokrenut."));
         using var stop = limit.Token.Register(() =>
         {
             try { if (!process.HasExited) process.Kill(); }
@@ -73,6 +81,9 @@ internal static class Bluetooth
         if (process.ExitCode != 0)
             throw new BluetoothTransportException(stderr switch
             {
+                "SHELLY_LINUX_BLE_SETUP" => Lang.T("Linux Bluetooth zahteva Python 3, Python D-Bus i BlueZ."),
+                "SHELLY_LINUX_BLE_NO_ADAPTER" => Lang.T("Linux nije pronašao Bluetooth adapter."),
+                "SHELLY_LINUX_BLE_OFF" => Lang.T("Bluetooth je isključen ili nema dozvolu. Proveri Bluetooth podešavanja i režim rada u avionu."),
                 "SHELLY_BLE_NO_ADAPTER" => Lang.T("Windows nije pronašao Bluetooth adapter. Proverite da li je adapter priključen i ima li instaliran drajver."),
                 "SHELLY_BLE_NO_LE" => Lang.T("Bluetooth adapter je pronađen, ali ne podržava Bluetooth Low Energy (BLE)."),
                 "SHELLY_BLE_OFF" => Lang.T("Bluetooth je isključen. Pokrenite pretragu za pokušaj uključivanja ili ga uključite u Windows podešavanjima."),

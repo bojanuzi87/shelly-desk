@@ -2636,5 +2636,16 @@
   "Model": ["Model", "Modell"],
   "Veza": ["Connection", "Verbindung"],
   "Status": ["Status", "Status"],
-  "Povezan sa Cloud-om": ["Connected to Cloud", "Mit der Cloud verbunden"]
+  "Povezan sa Cloud-om": ["Connected to Cloud", "Mit der Cloud verbunden"],
+  "Linux Bluetooth zahteva Python 3, Python D-Bus i BlueZ.": ["Bluetooth on Linux requires Python 3, Python D-Bus and BlueZ.", "Bluetooth unter Linux benötigt Python 3, Python D-Bus und BlueZ."],
+  "Linux nije pronašao Bluetooth adapter.": ["Linux could not find a Bluetooth adapter.", "Linux konnte keinen Bluetooth-Adapter finden."],
+  "Bluetooth je isključen ili nema dozvolu. Proveri Bluetooth podešavanja i režim rada u avionu.": ["Bluetooth is disabled or access was denied. Check Bluetooth settings and airplane mode.", "Bluetooth ist deaktiviert oder der Zugriff wurde verweigert. Prüfe die Bluetooth-Einstellungen und den Flugmodus."],
+  "Sistem nije prihvatio probno obaveštenje.": ["The system did not accept the test notification.", "Das System hat die Testbenachrichtigung nicht angenommen."],
+  "Preuzmi novi Linux paket i raspakuj ga u novi folder.": ["Download the new Linux package and extract it to a new folder.", "Lade das neue Linux-Paket herunter und entpacke es in einen neuen Ordner."],
+  "Preuzmi Linux paket": ["Download Linux package", "Linux-Paket herunterladen"],
+  "Računar nema aktivnu IPv4 mrežnu vezu. Povežite računar na Wi‑Fi ili Ethernet i ponovite pretragu.": ["The computer has no active IPv4 connection. Connect to Wi-Fi or Ethernet and scan again.", "Der Computer hat keine aktive IPv4-Verbindung. Stelle eine WLAN- oder Ethernet-Verbindung her und suche erneut."],
+  "Provera HTTPS sertifikata uređaja nije uspela. Koristite adresu sa pouzdanim sertifikatom ili Bluetooth.": ["The device’s HTTPS certificate could not be verified. Use an address with a trusted certificate or connect over Bluetooth.", "Das HTTPS-Zertifikat des Geräts konnte nicht geprüft werden. Verwende eine Adresse mit einem vertrauenswürdigen Zertifikat oder Bluetooth."],
+  "Sistem je odbio pristup potrebnom resursu.": ["The system denied access to the required resource.", "Das System hat den Zugriff auf die benötigte Ressource verweigert."],
+  "Sistem nije mogao da izvrši traženu radnju.": ["The system could not complete the requested action.", "Das System konnte den angeforderten Vorgang nicht ausführen."],
+  "Bluetooth pomoćni proces nije pokrenut.": ["The Bluetooth helper did not start.", "Der Bluetooth-Hilfsprozess wurde nicht gestartet."]
 }

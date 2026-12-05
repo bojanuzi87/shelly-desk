@@ -1,6 +1,6 @@
 # Shelly Desk
 
-[Srpski](#srpski) · [English](#english) · [Deutsch](#deutsch)
+[Srpski](#srpski) · [English](#english) · [Deutsch](#deutsch) · [Linux x64 / ARM64](linux/README.md)
 
 ## Srpski
 

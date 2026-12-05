@@ -103,7 +103,7 @@ internal static class Discovery
             .Select(entry => entry.Address).Where(address => address.AddressFamily == AddressFamily.InterNetwork)
             .Distinct().ToArray();
         if (addresses.Length == 0)
-            throw new DeskOperationException(Lang.T("Windows nema aktivnu IPv4 mrežnu vezu. Povežite računar na Wi‑Fi ili Ethernet i ponovite pretragu."));
+            throw new DeskOperationException(Lang.T("Računar nema aktivnu IPv4 mrežnu vezu. Povežite računar na Wi‑Fi ili Ethernet i ponovite pretragu."));
 
         var records = new ConcurrentBag<DnsRecord>();
         await Task.WhenAll(addresses.Select(address => ListenAsync(address, records, token)));

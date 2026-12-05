@@ -18,14 +18,14 @@ internal static class DeskErrors
         DialogCanceledException => Lang.T("Prijava je otkazana."),
         OperationCanceledException or TimeoutException => Lang.T("Isteklo je vreme za odgovor. Proverite vezu ili ponovo pokrenite postupak."),
         HttpRequestException { HttpRequestError: HttpRequestError.SecureConnectionError } =>
-            Lang.T("Windows nije mogao da proveri HTTPS sertifikat uređaja. Koristite adresu sa pouzdanim sertifikatom ili Bluetooth."),
+            Lang.T("Provera HTTPS sertifikata uređaja nije uspela. Koristite adresu sa pouzdanim sertifikatom ili Bluetooth."),
         HttpRequestException { StatusCode: { } code } => Lang.F($"Uređaj je vratio HTTP {(int)code}."),
         HttpRequestException or SocketException => Lang.T("Mrežna veza nije uspostavljena. Proverite adresu i vezu."),
         JsonException or InvalidDataException => Lang.T("Primljeni podaci nisu u očekivanom formatu."),
-        UnauthorizedAccessException => Lang.T("Windows je odbio pristup potrebnom resursu."),
+        UnauthorizedAccessException => Lang.T("Sistem je odbio pristup potrebnom resursu."),
         IOException => Lang.T("Došlo je do greške pri čitanju ili upisu podataka."),
         UriFormatException => Lang.T("Uneta adresa nema ispravan format."),
-        Win32Exception => Lang.T("Windows nije mogao da izvrši traženu radnju."),
+        Win32Exception => Lang.T("Sistem nije mogao da izvrši traženu radnju."),
         _ => Lang.T("Radnja nije uspela zbog neočekivane greške.")
     };
 }

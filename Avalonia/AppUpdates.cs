@@ -39,8 +39,15 @@ internal static partial class AppUpdates
         ? root : RunningFolder;
     internal static string InstallationFolder => Installation.FullName;
 
-    public static bool IsInstalled => File.Exists(Path.Combine(Installation.FullName, "ShellyDesk.App.exe")) &&
+    public static bool IsInstalled => OperatingSystem.IsWindows() && File.Exists(Path.Combine(Installation.FullName, "ShellyDesk.App.exe")) &&
         File.Exists(Path.Combine(Installation.FullName, "ShellyDesk.exe")) && ArchitectureName is not null;
+    internal static bool CanCheckLinux => OperatingSystem.IsLinux() && LinuxArchitecture is not null;
+    private static string? LinuxArchitecture => RuntimeInformation.ProcessArchitecture switch
+    {
+        Architecture.X64 => "x64",
+        Architecture.Arm64 => "arm64",
+        _ => null
+    };
 
     internal static async Task<AppRelease?> FindLatestAsync(CancellationToken token)
     {
@@ -49,21 +56,27 @@ internal static partial class AppUpdates
         using var response = await Http.SendAsync(request, token);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
-        return ParseRelease(JsonNode.Parse(await response.Content.ReadAsStringAsync(token)), InstalledVersion, ArchitectureName);
+        var linux = OperatingSystem.IsLinux();
+        return ParsePlatformRelease(JsonNode.Parse(await response.Content.ReadAsStringAsync(token)), InstalledVersion,
+            linux ? LinuxArchitecture : ArchitectureName, linux);
     }
 
-    internal static AppRelease? ParseRelease(JsonNode? metadata, Version current, string? architecture)
+    internal static AppRelease? ParseRelease(JsonNode? metadata, Version current, string? architecture) =>
+        ParsePlatformRelease(metadata, current, architecture, false);
+
+    private static AppRelease? ParsePlatformRelease(JsonNode? metadata, Version current, string? architecture, bool linux)
     {
         var tag = metadata.Str("tag_name");
-        if (architecture is not ("x86" or "x64") || metadata.Bool("prerelease") == true || metadata.Bool("draft") == true ||
+        if ((linux ? architecture is not ("x64" or "arm64") : architecture is not ("x86" or "x64")) ||
+            metadata.Bool("prerelease") == true || metadata.Bool("draft") == true ||
             tag is null || !ReleaseTag().IsMatch(tag) || !Version.TryParse(tag[1..], out var version) ||
             new Version(version.Major, version.Minor, version.Build, 0) <= current) return null;
 
-        var file = $"ShellyDesk-{tag[1..]}-win-{architecture}.zip";
+        var file = linux ? $"ShellyDesk-{tag[1..]}-linux-{architecture}.tar.gz" : $"ShellyDesk-{tag[1..]}-win-{architecture}.zip";
         var expected = new Uri($"https://github.com/{Repository}/releases/download/{tag}/{file}");
-        if (metadata.At("assets") is not JsonArray assets ||
-            assets.FirstOrDefault(item => item.Str("name") == file && item.Str("state") == "uploaded") is not { } entry ||
-            entry.Str("browser_download_url") != expected.AbsoluteUri ||
+        var entry = (metadata.At("assets") as JsonArray)?.FirstOrDefault(item => item.Str("name") == file && item.Str("state") == "uploaded");
+        if (linux && entry is null) return null;
+        if (entry.Str("browser_download_url") != expected.AbsoluteUri ||
             entry.Str("digest") is not { } digest || !Sha256Digest().IsMatch(digest) ||
             entry.At("size") is not JsonValue jsonSize || !jsonSize.TryGetValue<long>(out var size) ||
             size is <= 0 or > MaximumArchiveBytes)
